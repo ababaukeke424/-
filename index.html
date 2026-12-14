@@ -1059,7 +1059,7 @@ function doDodge(){
  P.dodgeT=0.26;P.inv=Math.max(P.inv,0.45);S.qi-=10;P.dx=dx;P.dz=dz;P.dodgeP=false;P.ghostT=0;sfx.dodge();burst(P.x,0.15,P.z,5,'dust',2.5)}
 function doJump(){
  if(S.state!=='play'||S.lock||P.fall||P.stgT>0||P.lagT>0||P.cast||P.plunge||P.jumps>=maxJumps())return;
- P.atkT=0;P.vy=[9.8,8.6,8][P.jumps]||7.6;P.jumps++;sfx.jump();
+ P.atkT=0;P.vy=[11.3,9.7,8.9][P.jumps]||8.2;P.jumps++;sfx.jump();
  burst(P.x,P.y+0.15,P.z,P.jumps>=2?9:6,P.jumps>=2?SECT.pk:'dust',3);
  if(P.jumps>=2)addFx(ringGeo,SECT.col,P.x,P.y+0.1,P.z,0,0,0.3,0.15,P.jumps>=3?0.6:0.4,0.7);if(P.jumps>=3){spawnGhost();sfx.dash()}}
 function startPlunge(){P.plQ=false;if(P.plCD>0||P.plunge||P.cast||P.dodgeT>0||P.lagT>0||S.lock||P.fall)return;
@@ -1844,7 +1844,7 @@ function updatePlayer(dt){
  P.x+=P.kx*dt;P.z+=P.kz*dt;const kd=Math.exp(-7*dt);P.kx*=kd;P.kz*=kd;
  if(P.pullT>0){P.pullT-=dt;const qx=P.pullX-P.x,qz=P.pullZ-P.z,qd=Math.hypot(qx,qz);if(qd>0.6){P.x+=qx/qd*7*dt;P.z+=qz/qd*7*dt}}
  solid(P,0.5);
- if(!P.fall&&(P.y>0||P.vy!==0)){P.vy-=(P.plunge?60:24)*dt;P.y+=P.vy*dt;if(P.y<=0){P.y=0;P.vy=0;P.jumps=0;P.landT=0.12;if(P.plunge){P.plunge=false;plungeLand()}else burst(P.x,0.1,P.z,4,'dust',2)}}
+ if(!P.fall&&(P.y>0||P.vy!==0)){P.vy-=(P.plunge?60:Math.abs(P.vy)<2?10.8:18)*dt;P.y+=P.vy*dt;if(P.y<=0){P.y=0;P.vy=0;P.jumps=0;P.landT=0.12;if(P.plunge){P.plunge=false;plungeLand()}else burst(P.x,0.1,P.z,4,'dust',2)}}
  if(P.plQ){if(P.y<=0.05||P.dodgeT>0||P.cast)P.plQ=false;else if(P.y>=PL_H)startPlunge()}
  if(atkHeld||keys.j)doAttack(false);
  updateCast(dt);

@@ -1,0 +1,10 @@
+{
+  "name": "cheongpung-geomgaek",
+  "version": "1.0.0",
+  "description": "청풍검객 — 3D 무협 액션 + 1:1 온라인 비무 서버",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED",
+  "private": true
+}

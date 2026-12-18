@@ -225,7 +225,7 @@ details.keys summary{cursor:pointer;color:var(--gold);font-weight:700;min-height
 #title:not(.duel) .dtip{display:none}
 #duelBox{margin-bottom:8px}
 .nrow{margin:6px 0 8px;font-size:14px;color:var(--mute)}
-#nick,#nCode{height:40px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.4);color:var(--ink);padding:0 10px;font:inherit;-webkit-user-select:text;user-select:text}
+#nick,#nCode{height:40px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.4);color:var(--ink);padding:0 10px;font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
 #nick{width:min(200px,50vw)}
 #nCode{width:5.2em;text-transform:uppercase;text-align:center}
 .join{display:inline-flex;gap:6px;align-items:center}
@@ -868,7 +868,7 @@ const aimOn=()=>(S.view==='fp'||S.view==='ots')&&(S.state==='play'||S.state==='p
 const pLim=()=>S.view==='fp'?1.2:S.view==='tp'?1.05:0.75;
 const enemies=[],parts=[],fxs=[],texts=[],ghosts=[],zones=[],rings=[],eprojs=[],pprojs=[],fields=[],pickups=[];
 let camYaw=0,camPitch=0,atkHeld=false,ATK=0,last=performance.now();
-const keys={},joy={id:null,ox:0,oy:0,x:0,y:0},drag={id:null,lx:0,ly:0},pinch={id:null,x:0,y:0,d0:0,c0:6};
+const keys={},joy={id:null,ox:0,oy:0,x:0,y:0,lx:0,ly:0,t0:-1e9},drag={id:null,lx:0,ly:0,t0:-1e9},pinch={id:null,x:0,y:0,d0:0,c0:6};
 try{const v=parseFloat(localStorage.getItem('cp-sens'));if(v>=0.3&&v<=2)S.sens=v}catch(e){}
 const RANK=()=>RANKS[S.rank],D=()=>DIFF[S.diff];
 const PVE_ATK=[1,1.15,1.35,1.8,2.5,3.4,4.6,6.2];
@@ -2443,15 +2443,28 @@ function resume(){if(S.menu){S.menu=false;$('pause').classList.add('hide');retur
 
 /* ---------- input ---------- */
 const touch=$('touch'),joyEl=$('joy'),knob=$('knob');
+const VPM=document.querySelector?document.querySelector('meta[name=viewport]'):null,VPC='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no';
+function pageZoomed(){return!!(window.visualViewport&&visualViewport.scale>1.01)}
+function resetZoom(){if(!VPM)return;VPM.setAttribute('content',VPC+',minimum-scale=1');setTimeout(()=>VPM.setAttribute('content',VPC),80)}
+function zoomGuard(){const z=pageZoomed(),ta=z?'pinch-zoom':'';document.documentElement.style.touchAction=ta;document.body.style.touchAction=ta;touch.style.touchAction=z?'pinch-zoom':'none'}
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>{if(!pageZoomed())e.preventDefault()},{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1&&!pageZoomed())e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{zoomGuard();const a=document.activeElement;if(pageZoomed()&&!(a&&/INPUT|TEXTAREA/.test(a.tagName)))resetZoom()});
+for(const id of['nick','nCode']){const el=$(id);if(el)el.addEventListener('blur',()=>{if(pageZoomed())resetZoom()})}
 touch.addEventListener('pointerdown',e=>{e.preventDefault();if(S.state!=='play')return;initAudio();
  if(document.pointerLockElement===touch){if(e.button===0){atkHeld=true;doAttack(true)}else if(e.button===2)doDodge();return}
- if(e.clientX<innerWidth*0.5&&joy.id===null){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joyEl.classList.add('act');
+ const now=performance.now(),startPinch=()=>{pinch.id=e.pointerId;pinch.x=e.clientX;pinch.y=e.clientY;pinch.d0=Math.hypot(pinch.x-drag.lx,pinch.y-drag.ly);pinch.c0=S.cz};
+ if(drag.id!==null&&pinch.id===null&&now-drag.t0<300)startPinch();
+ else if(joy.id!==null&&drag.id===null&&pinch.id===null&&now-joy.t0<300&&Math.hypot(joy.x,joy.y)<0.35&&e.clientX>=innerWidth*0.5){
+  drag.id=joy.id;drag.lx=joy.lx;drag.ly=joy.ly;drag.t0=joy.t0;joy.id=null;joy.x=joy.y=0;knob.style.transform='';joyEl.classList.remove('act');joyEl.style.left='';joyEl.style.top='';joyEl.style.bottom='';startPinch()}
+ else if(e.clientX<innerWidth*0.5&&joy.id===null){joy.id=e.pointerId;joy.ox=joy.lx=e.clientX;joy.oy=joy.ly=e.clientY;joy.t0=now;joyEl.classList.add('act');
   joyEl.style.left=(e.clientX-59)+'px';joyEl.style.top=(e.clientY-59)+'px';joyEl.style.bottom='auto'}
- else if(drag.id===null){drag.id=e.pointerId;drag.lx=e.clientX;drag.ly=e.clientY}
- else if(pinch.id===null){pinch.id=e.pointerId;pinch.x=e.clientX;pinch.y=e.clientY;pinch.d0=Math.hypot(pinch.x-drag.lx,pinch.y-drag.ly);pinch.c0=S.cz}
+ else if(drag.id===null){drag.id=e.pointerId;drag.lx=e.clientX;drag.ly=e.clientY;drag.t0=now}
+ else if(pinch.id===null)startPinch();
  try{touch.setPointerCapture(e.pointerId)}catch(err){}});
 touch.addEventListener('pointermove',e=>{
- if(e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),m=55;if(l>m){dx*=m/l;dy*=m/l}
+ if(e.pointerId===joy.id){joy.lx=e.clientX;joy.ly=e.clientY;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),m=55;if(l>m){dx*=m/l;dy*=m/l}
   joy.x=dx/m;joy.y=dy/m;knob.style.transform=`translate(${dx}px,${dy}px)`}
  else if(e.pointerId===drag.id){if(pinch.id===null){camYaw-=(e.clientX-drag.lx)*0.007*S.sens;camPitch=clamp(camPitch-(e.clientY-drag.ly)*0.006*S.sens,-pLim(),pLim())}drag.lx=e.clientX;drag.ly=e.clientY;pinchMove()}
  else if(e.pointerId===pinch.id){pinch.x=e.clientX;pinch.y=e.clientY;pinchMove()}});
@@ -2464,7 +2477,7 @@ document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockEleme
 touch.addEventListener('contextmenu',e=>e.preventDefault());
 touch.addEventListener('click',()=>{if(S.state==='play'&&!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)&&document.pointerLockElement!==touch&&touch.requestPointerLock){try{const q=touch.requestPointerLock();if(q&&q.catch)q.catch(()=>{})}catch(err){}}});
 const endPtr=e=>{if(document.pointerLockElement===touch&&e.button===0)atkHeld=false;if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;knob.style.transform='';joyEl.classList.remove('act');joyEl.style.left='';joyEl.style.top='';joyEl.style.bottom=''}
- if(e.pointerId===drag.id){drag.id=null;pinch.id=null}if(e.pointerId===pinch.id)pinch.id=null};
+ if(e.pointerId===drag.id){if(pinch.id!==null){drag.id=pinch.id;drag.lx=pinch.x;drag.ly=pinch.y;drag.t0=-1e9;pinch.id=null}else drag.id=null}else if(e.pointerId===pinch.id)pinch.id=null};
 touch.addEventListener('pointerup',endPtr);touch.addEventListener('pointercancel',endPtr);
 function bindBtn(id,fn,hold){const b=$(id);
  b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();b.classList.add('on');if(hold)atkHeld=true;fn()});

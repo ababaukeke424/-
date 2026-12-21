@@ -16,10 +16,43 @@ function gameFile() {
   for (const f of [path.join(__dirname, 'index.html'), path.join(__dirname, 'public', 'index.html')]) if (fs.existsSync(f)) return f;
   return null;
 }
+/* ---------- 이벤트 순위표 ---------- */
+// 메모리 + rank.json 파일. Render 무료 서버는 재배포·재시작하면 파일이 지워질 수 있어요
+const RANK_FILE = process.env.RANK_FILE || path.join(__dirname, 'rank.json');
+let ranks = [];
+try { ranks = JSON.parse(fs.readFileSync(RANK_FILE, 'utf8')); if (!Array.isArray(ranks)) ranks = []; } catch (e) { ranks = []; }
+let rankId = ranks.reduce((m, r) => Math.max(m, +r.id || 0), 0);
+const saveRanks = () => fs.writeFile(RANK_FILE, JSON.stringify(ranks), () => {});
+const topRanks = () => ranks.slice(0, 20).map(r => ({ id: r.id, name: r.name, sect: r.sect, score: r.score, clear: r.clear }));
+const sendJson = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); };
+const rankHits = new Map();
+function rankApi(req, res) {
+  if (req.method === 'GET') return sendJson(res, 200, { top: topRanks(), count: ranks.length });
+  if (req.method !== 'POST') return sendJson(res, 405, { error: 'method' });
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), now = Date.now();
+  const h = (rankHits.get(ip) || []).filter(t => now - t < 60000);
+  if (h.length >= 10) return sendJson(res, 429, { error: 'slow' });
+  h.push(now); rankHits.set(ip, h);
+  let body = '';
+  req.on('data', d => { body += d; if (body.length > 2000) req.destroy(); });
+  req.on('end', () => {
+    let o; try { o = JSON.parse(body); } catch (e) { return sendJson(res, 400, { error: 'json' }); }
+    const name = String(o.name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 8);
+    const score = Math.round(+o.score);
+    if (!name || !(score >= 0 && score <= 100)) return sendJson(res, 400, { error: 'bad' });
+    const r = { id: ++rankId, name, sect: String(o.sect || '').slice(0, 4), score, clear: !!o.clear, at: now };
+    ranks.push(r); ranks.sort((a, b) => b.score - a.score || a.at - b.at);
+    if (ranks.length > 500) ranks.length = 500;
+    saveRanks();
+    sendJson(res, 200, { id: r.id, rank: ranks.indexOf(r) + 1, count: ranks.length, top: topRanks() });
+  });
+}
+
 const server = http.createServer((req, res) => {
   let p = '/';
   try { p = new URL(req.url, 'http://x').pathname; } catch (e) {}
   if (p === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); res.end('ok'); return; }
+  if (p === '/api/rank') return rankApi(req, res);
   if (p !== '/' && p !== '/index.html') { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); res.end('없는 페이지예요'); return; }
   const f = gameFile();
   if (!f) { res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' }); res.end('index.html 파일을 server.js 옆에 올려 주세요'); return; }

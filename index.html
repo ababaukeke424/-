@@ -2785,7 +2785,7 @@ const pipEls=$('bDodge').querySelectorAll('.pips i');
 function hud(){
  $('hpF').style.width=S.hp/S.maxHp*100+'%';$('qiF').style.width=S.qi/S.maxQi*100+'%';
  setT('hpT',Math.ceil(S.hp)+' / '+S.maxHp);setT('qiT','내공 '+Math.floor(S.qi));
- setT('waveT','제 '+Math.ceil(Math.max(1,S.wave)/3)+' 장 · '+(S.wave%3===0&&S.wave?'결전':(S.wave%3)+'막'));setT('killT','처치 '+S.kills);setT('scoreT',S.score.toLocaleString()+'점');
+ setT('waveT',S.ev?'이벤트 '+Math.max(1,S.wave)+'막 · '+(S.wave%2===0&&S.wave?'결전':'졸개'):'제 '+Math.ceil(Math.max(1,S.wave)/3)+' 장 · '+(S.wave%3===0&&S.wave?'결전':(S.wave%3)+'막'));setT('killT','처치 '+S.kills);setT('scoreT',S.score.toLocaleString()+'점');
  setT('rankB',RANKS[S.rank].n);if(hc.rk!==S.rank){hc.rk=S.rank;$('rankB').className='rank r'+S.rank}
  setT('nextT',nextTxt());
  const r=RANK();

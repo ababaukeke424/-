@@ -1809,8 +1809,8 @@ function spawn(type,px,pz){
   range:T.range,wind:T.wind,rec:T.rec,pts:T.pts,rad:T.rad,armor:!!T.armor,boss:false,sc,state:'chase',t:0,flash:0,stunT:0,slowT:0,fire:rnd(1,2),
   dead:false,deadT:0,hitDone:false,bar:makeBar(),barY:2.55*sc,strafe:Math.random()<0.5?1:-1,drop:T.drop,glowWind:false};
  burst(x,0.5,z,10,'dust',4);scene.add(e.f.g);enemies.push(e);return e}
-const GSC=6.5,GBOSS=[{hp:4200,dmg:34,pats:['stomp','sweep','slam','leap','skysweep','summon']},{hp:6300,dmg:43,pats:['bingeom','bingryeon','binggyeol','skysweep','summon']},{hp:8900,dmg:55,pats:['slam','sweep','meteor','darkwave','leap','skysweep','summon']}];
-function spawnBoss(){const stage=Math.max(1,Math.ceil(S.wave/(S.ev?2:3))),n=stage-1,idx=n%3,cyc=Math.floor(n/3),B=BOSSES[idx],G=GBOSS[idx];
+const GSC=6.5,GBOSS=[{hp:4200,dmg:34,ehp:4800,edm:42,pats:['stomp','sweep','slam','leap','skysweep','summon']},{hp:6300,dmg:43,ehp:8400,edm:50,pats:['bingeom','bingryeon','binggyeol','skysweep','summon']},{hp:8900,dmg:55,ehp:16800,edm:70,pats:['slam','sweep','meteor','darkwave','leap','skysweep','summon']}];
+function spawnBoss(){const stage=Math.max(1,Math.ceil(S.wave/(S.ev?2:3))),n=stage-1,idx=n%3,cyc=Math.floor(n/3),B=BOSSES[idx],G=S.ev?Object.assign({},GBOSS[idx],{hp:GBOSS[idx].ehp,dmg:GBOSS[idx].edm}):GBOSS[idx];
  const a=Math.random()*TAU;let x=P.x+Math.cos(a)*26,z=P.z+Math.sin(a)*26;const d=Math.hypot(x,z);if(d>ARENA-10){x*=(ARENA-10)/d;z*=(ARENA-10)/d}
  const hm=(1+0.8*cyc)*D().ehp,look=Object.assign({},B.look,{sc:GSC});
  const e={type:'boss',kind:B.kind,name:B.name,ai:'giant',giant:true,f:B.kind==='binggung'?SBOSS.bingma():B.kind==='cheonma'?SBOSS.cheonma():makeFighter(look),x,z,y:46,face:Math.atan2(P.x-x,P.z-z),kx:0,kz:0,hp:G.hp*hm,max:G.hp*hm,spd:2.4,
@@ -2120,10 +2120,10 @@ function updateWaves(dt){
  if(S.clear){if(S.clearMsg>0){S.clearMsg-=dt;if(S.clearMsg<=0){const h=Math.round(S.maxHp*D().heal);S.hp=Math.min(S.maxHp,S.hp+h);banner('막 돌파','숨을 고른다 · 체력 +'+h)}}
   S.nextT-=dt;if(S.nextT<=0){S.clear=false;nextWave()}}}
 function checkRank(){let r=S.rank;
- if(r===0&&S.kills>=8)r=1;else if(r===1&&S.kills>=22)r=2;else if(r<7&&S.rankBoss>=1){r++;S.rankBoss=0}
+ if(S.ev)r=clamp(S.wave-1+(S.clear?1:0),r,7);else if(r===0&&S.kills>=8)r=1;else if(r===1&&S.kills>=22)r=2;else if(r<7&&S.rankBoss>=1){r++;S.rankBoss=0}
  if(r!==S.rank){S.rank=r;S.maxQi=QIMAX[r];if(S.mode!=='duel')S.maxHp=Math.round(SECT.hp*(1+0.25*r));if(r>=3)P.auraRev=Math.min(P.auraRev,0.08);toast(RANKS[r].n+' 경지',rankTxt(r)+(S.mode!=='duel'?' · '+(3+r)+'단 점프':''));S.hp=Math.min(S.maxHp,S.hp+S.maxHp*0.25);S.qi=S.maxQi;
   addFx(ringGeo,SECT.col,P.x,0.5,P.z,0,0,0.7,0.3,2.2,0.9);burst(P.x,1.2,P.z,26,SECT.pk,7);pluck([0,2,4,6]);S.slowT=Math.max(S.slowT,0.4)}}
-function nextTxt(){const r=S.rank;return r===0?'다음 이류 · 처치 '+S.kills+'/8 또는 보스 격파':r===1?'다음 일류 · 처치 '+S.kills+'/22 또는 보스 격파':r<7?'다음 '+RANKS[r+1].n+' · 거대 보스 격파':'최고 경지 · 생사경'}
+function nextTxt(){const r=S.rank;return S.ev?(S.wave>=6?RANKS[r].n+' · 마지막 결전':'다음 '+RANKS[Math.min(7,r+1)].n+' · 이번 막 돌파'):r===0?'다음 이류 · 처치 '+S.kills+'/8 또는 보스 격파':r===1?'다음 일류 · 처치 '+S.kills+'/22 또는 보스 격파':r<7?'다음 '+RANKS[r+1].n+' · 거대 보스 격파':'최고 경지 · 생사경'}
 
 /* ---------- 비무 대결 ---------- */
 const DUEL_HP=260,DSF={hwasan:1.05,sorim:0.85,mudang:1,paeng:1,namgung:1};
@@ -2526,7 +2526,7 @@ function endDuelMode(){const online=DUEL.kind==='online';DUEL.on=false;DUEL.phas
  if(DUEL.prevView!==null){setView(DUEL.prevView,true);DUEL.prevView=null}}
 function setMode(m){S.pick=m==='duel'||m==='event'?m:'wave';if(S.pick==='event')selectDiff('normal');for(const b of document.querySelectorAll('.mbtn'))b.classList.toggle('on',b.dataset.m===S.pick);
  $('title').classList.toggle('duel',S.pick==='duel');$('duelBox').classList.toggle('hide',S.pick!=='duel');
- $('titleP').textContent=S.pick==='event'?'체험 이벤트. 졸개 막과 보스가 번갈아 6막, 천마를 쓰러뜨리면 완주! 클리어 15 · 보스 처치 21 · 보스 시간 30 · 완벽 회피 20 · 남은 체력 14, 100점 만점.':S.pick==='duel'?'1대1 비무. 다섯 판 중 세 판을 먼저 이기면 승리한다. 비무대, 산봉우리, 대나무 숲을 돌며 겨룬다.':'졸개를 쓸어 내고 산만 한 거대 보스를 쓰러뜨려라. 경지가 오를수록 점프와 기술이 끝없이 강해진다.';
+ $('titleP').textContent=S.pick==='event'?'체험 이벤트. 졸개 막과 보스가 번갈아 6막, 천마를 쓰러뜨리면 완주! 막을 깰 때마다 경지가 올라요. 클리어 15 · 보스 처치 21 · 보스 시간 30 · 완벽 회피 20 · 남은 체력 14, 100점 만점.':S.pick==='duel'?'1대1 비무. 다섯 판 중 세 판을 먼저 이기면 승리한다. 비무대, 산봉우리, 대나무 숲을 돌며 겨룬다.':'졸개를 쓸어 내고 산만 한 거대 보스를 쓰러뜨려라. 경지가 오를수록 점프와 기술이 끝없이 강해진다.';
  updStartBtn();if(S.state==='title')showMap(S.pick==='duel'?'stage':null);try{localStorage.setItem('cp-mode',S.pick)}catch(e){}}
 function setKind(k){DUEL.kind=k==='online'?'online':'ai';for(const b of document.querySelectorAll('.kbtn'))b.classList.toggle('on',b.dataset.k===DUEL.kind);
  $('aiBox').classList.toggle('hide',DUEL.kind!=='ai');$('netBox').classList.toggle('hide',DUEL.kind!=='online');updStartBtn()}

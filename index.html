@@ -309,7 +309,7 @@ details.keys summary{cursor:pointer;color:var(--gold);font-weight:700;min-height
         <div><b>시점</b>오른쪽 화면 드래그 · PC는 화면을 클릭하면 마우스로</div>
         <div><b>공격</b>꾹 누르면 연격 · 좌클릭</div>
         <div><b>회피</b>내공 10(하북팽가 12), 구르는 동안 무적 · 우클릭 또는 C</div>
-        <div><b>경공</b>3단 점프(보스 토벌은 경지마다 +1, 생사경 10단), 바위·지붕 위에 올라설 수 있어요. 공중에서 공격을 꾹 누르면 내려찍기(2초에 한 번) · Space</div>
+        <div><b>경공</b>3단 점프(보스 토벌은 경지마다 +1, 생사경 10단), 바위·지붕 위에 올라설 수 있어요. 공중에서도 평타가 나가고, 공격을 꾹 누르면 내려찍기(2초에 한 번) · Space</div>
         <div><b>기술</b>세 가지 · Shift, E, R</div>
         <div><b>필살기</b>게이지가 차면 · Q</div>
         <div><b>카메라</b>마우스 휠로 줌(끝까지 당기면 1인칭) · 폰은 두 손가락으로 줌</div>
@@ -1365,7 +1365,10 @@ function aim(maxD){if(!aimOn())return faceNearest(maxD);let best=null,bs=1e9;
  for(const e of enemies){if(e.dead)continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);if(d>maxD)continue;const rel=Math.abs(wrapA(Math.atan2(dx,dz)-camYaw));if(rel>0.6)continue;const sc=d+rel*6;if(sc<bs){bs=sc;best=e}}
  if(best){const a=Math.atan2(best.x-P.x,best.z-P.z);P.face=a;S.aimTo=a;S.aimT=0.15}else P.face=camYaw;return best}
 function gainUlt(v){S.ult=Math.min(100,S.ult+v*RANK().ult)}
+let AIRSW=false;const AIR_REACH=2.4;
+function tooLow(e,y){return !e.giant&&y-((e.y||0)+(e.gb||0))>AIR_REACH}
 function hitEnemy(e,base,nx,nz,kb,o){
+ if(AIRSW&&tooLow(e,PY()))return false;
  if(e.dead)return false;o=o||{};let blk=false;
  if(o.stunHit&&(e.stunT>0||S.time-(e.sajaT||-9)<1.4)){base*=1.5;kb*=1.6;o=Object.assign({},o,{stunHit:0});popText(e.x,2.9*(e.sc||1),e.z,'연계!','gold')}
  if(e.duel){if(DUEL.phase!=='fight'||e.fall)return false;
@@ -1377,7 +1380,7 @@ function hitEnemy(e,base,nx,nz,kb,o){
   if(e.state==='guard'&&!o.aoe&&Math.abs(wrapA(Math.atan2(-nx,-nz)-e.face))<1.3){blk=true;base*=0.2;kb*=0.3;
    if(S.time-e.gShown>0.25){e.gShown=S.time;popText(e.x,2.6,e.z,'막음','info');sfx.clash();burst(e.x-nx*0.6,1.3,e.z-nz*0.6,5,'spark',4)}}
   e.hitN++;e.hitWin=1.5}
- if(e.giant){if(e.state==='enter')return false;let m=e.kneelT>0?2.2:1;if(o.weak||PY()>giantThr(e)){m*=2.5;if(!o.quiet&&S.time-(e.wkT||0)>0.4){e.wkT=S.time;popText(e.x-nx*e.rad,PY()+3,e.z-nz*e.rad,'급소!','crit')}}base*=m}
+ if(e.giant){if(e.state==='enter')return false;let m=e.kneelT>0?2.2:1;if(o.weak||(!AIRSW&&PY()>giantThr(e))){m*=2.5;if(!o.quiet&&S.time-(e.wkT||0)>0.4){e.wkT=S.time;popText(e.x-nx*e.rad,PY()+3,e.z-nz*e.rad,'급소!','crit')}}base*=m}
  const crit=Math.random()<0.15;let dmg=Math.max(1,Math.round(base*atkMul()*(crit?1.6:1)*(0.9+Math.random()*0.2)));
  if(e.duel&&e.armorT>0){dmg=Math.max(1,Math.round(dmg*0.3));if(!o.quiet&&!o.aoe){aiReflect(e,nx,nz);if(DUEL.phase!=='fight')return true}}
  e.hp-=dmg;e.flash=0.12;if(e.giant&&e.kneelT<=0&&S.time>(e.kneelCD||0)){e.brk+=dmg+(o.stun?e.max*0.015*o.stun:0);if(e.brk>=e.max*0.14&&e.hp>0)giantKneel(e)}
@@ -1517,7 +1520,7 @@ function danmunFire(c){c.fired=true;const k=c.k,R=RS(),fx=Math.sin(P.face),fz=Ma
 /* ---------- player actions ---------- */
 function doAttack(fresh){
  if(S.state!=='play'||S.lock||P.stgT>0||P.lagT>0||P.fall||P.cast||P.dodgeT>0||P.plunge)return;
- if(P.y>0.3){if(fresh){P.plArm=true;P.plHold=0}return}
+ if(P.y>0.3){if(fresh){P.plArm=true;P.plHold=0}else if(P.plArm&&P.plCD<=0)return}
  if(P.atkCD>0)return;
  aim(4.8);
  if(sectId==='sorim'){const t=nearest(6),dd=t?Math.hypot(t.x-P.x,t.z-P.z):99;if(dd>1.5){P.kx+=Math.sin(P.face)*5;P.kz+=Math.cos(P.face)*5}}
@@ -1526,28 +1529,30 @@ function doAttack(fresh){
  const lastHit=P.chain===n-1;
  P.atkDur=SECT.dur*(lastHit?1.35:1)*(sectId==='paeng'&&P.roarT>0?0.72:1);P.atkT=P.atkDur;P.atkCD=P.atkDur+0.02;P.hitDone=false;P.swing=SECT.combo[P.chain];
  sfx.swish()}
-function swingHit(){
+function swingHit(){AIRSW=P.y>0.3;try{swingHit0()}finally{AIRSW=false}}
+function swingHit0(){
+ const ay=PY();
  const sw=SW[P.swing],lastHit=P.chain===SECT.combo.length-1,col=SECT.col;
  const sn=Math.sin(P.face),cs=Math.cos(P.face);netFx({k:'sw',sw:P.swing});
- if(P.swing==='R'||P.swing==='L')addFx(arcGeo,col,P.x,1.25,P.z,P.face,P.swing==='R'?0.22:-0.22,0.22,1,1.2,0.85);
- else if(P.swing==='T')addFx(lineGeo,col,P.x,1.25,P.z,P.face,0,0.2,1,1.1,0.9,1,3.4);
- else if(P.swing==='O')addFx(arcGeo,col,P.x,1.25,P.z,P.face,Math.PI/2,0.24,1.2,1.45,0.9);
- else if(P.swing==='PL'||P.swing==='PR'){const sd=P.swing==='PL'?0.3:-0.3;addFx(lineGeo,col,P.x+cs*sd,1.5,P.z-sn*sd,P.face,0,0.16,1,1.15,0.85,1.3,2.3);burst(P.x+sn*2,1.4,P.z+cs*2,5,'gold',3)}
- else if(P.swing==='PP'){addFx(arcGeo,col,P.x,1.35,P.z,P.face,0,0.22,0.75,1.05,0.85);burst(P.x+sn*2.2,0.4,P.z+cs*2.2,12,'dust',5);burst(P.x+sn*2,1.4,P.z+cs*2,8,'gold',4);S.shake=Math.max(S.shake,0.15)}
- else if(P.swing==='H1'||P.swing==='H2'){addFx(arcGeo,col,P.x,1.2,P.z,P.face,P.swing==='H1'?0.25:-0.25,0.28,1.25,1.6,0.9);burst(P.x+sn*2.2,1.2,P.z+cs*2.2,4,'amber',4);S.shake=Math.max(S.shake,0.16)}
- else if(P.swing==='HS'){const R=RS(),rr=(SECT.range+1.3)*R;for(let i=0;i<4;i++)addFx(arcGeo,col,P.x,1.3,P.z,P.face+i*Math.PI/2,0.12,0.3,1.4*R,1.95*R,0.9);
-  addFx(ringGeo,0xffb05a,P.x,0.25,P.z,0,0,0.4,0.2*R,1.15*R,0.85);burst(P.x,0.3,P.z,22,'dust',7);burst(P.x,0.9,P.z,10,'amber',6);addMark(P.x,P.z,3.2*R,2.4,false,INK);
+ if(P.swing==='R'||P.swing==='L')addFx(arcGeo,col,P.x,1.25+ay,P.z,P.face,P.swing==='R'?0.22:-0.22,0.22,1,1.2,0.85);
+ else if(P.swing==='T')addFx(lineGeo,col,P.x,1.25+ay,P.z,P.face,0,0.2,1,1.1,0.9,1,3.4);
+ else if(P.swing==='O')addFx(arcGeo,col,P.x,1.25+ay,P.z,P.face,Math.PI/2,0.24,1.2,1.45,0.9);
+ else if(P.swing==='PL'||P.swing==='PR'){const sd=P.swing==='PL'?0.3:-0.3;addFx(lineGeo,col,P.x+cs*sd,1.5+ay,P.z-sn*sd,P.face,0,0.16,1,1.15,0.85,1.3,2.3);burst(P.x+sn*2,1.4+ay,P.z+cs*2,5,'gold',3)}
+ else if(P.swing==='PP'){addFx(arcGeo,col,P.x,1.35+ay,P.z,P.face,0,0.22,0.75,1.05,0.85);burst(P.x+sn*2.2,0.4+ay,P.z+cs*2.2,12,'dust',5);burst(P.x+sn*2,1.4+ay,P.z+cs*2,8,'gold',4);S.shake=Math.max(S.shake,0.15)}
+ else if(P.swing==='H1'||P.swing==='H2'){addFx(arcGeo,col,P.x,1.2+ay,P.z,P.face,P.swing==='H1'?0.25:-0.25,0.28,1.25,1.6,0.9);burst(P.x+sn*2.2,1.2+ay,P.z+cs*2.2,4,'amber',4);S.shake=Math.max(S.shake,0.16)}
+ else if(P.swing==='HS'){const R=RS(),rr=(SECT.range+1.3)*R;for(let i=0;i<4;i++)addFx(arcGeo,col,P.x,1.3+ay,P.z,P.face+i*Math.PI/2,0.12,0.3,1.4*R,1.95*R,0.9);
+  addFx(ringGeo,0xffb05a,P.x,0.25+ay,P.z,0,0,0.4,0.2*R,1.15*R,0.85);burst(P.x,0.3+ay,P.z,22,'dust',7);burst(P.x,0.9+ay,P.z,10,'amber',6);addMark(P.x,P.z,3.2*R,2.4,false,INK);
   for(const e of enemies)if(!e.dead&&Math.hypot(e.x-P.x,e.z-P.z)<rr+0.6+e.rad)e.hsT=S.time;
   aoe(P.x,P.z,rr,SECT.base*0.8,6,{stun:0.5,pop:6,quiet:true});S.shake=Math.max(S.shake,0.42);sfx.boom();sfx.swish()}
- else if(P.swing==='NS'){addFx(arcGeo,col,P.x,1.25,P.z,P.face,0,0.26,1.35,1.8,0.9);for(let i=0;i<3;i++){const a=P.face+rnd(-1,1),l=rnd(1.6,2.9);zap(P.x+Math.sin(a)*0.8,1.25,P.z+Math.cos(a)*0.8,P.x+Math.sin(a)*l,rnd(0.8,1.6),P.z+Math.cos(a)*l,{w:0.06,life:0.12,jit:0.3})}sfx.zap()}
- else addFx(ringGeo,col,P.x,1.0,P.z,0,0,0.3,0.4,0.95,0.7);
+ else if(P.swing==='NS'){addFx(arcGeo,col,P.x,1.25+ay,P.z,P.face,0,0.26,1.35,1.8,0.9);for(let i=0;i<3;i++){const a=P.face+rnd(-1,1),l=rnd(1.6,2.9);zap(P.x+Math.sin(a)*0.8,1.25+ay,P.z+Math.cos(a)*0.8,P.x+Math.sin(a)*l,rnd(0.8,1.6)+ay,P.z+Math.cos(a)*l,{w:0.06,life:0.12,jit:0.3})}sfx.zap()}
+ else addFx(ringGeo,col,P.x,1.0+ay,P.z,0,0,0.3,0.4,0.95,0.7);
  if(melee((SECT.range+sw.rx)*(S.mode==='duel'?1:1+0.06*S.rank),sw.arc,SECT.base*sw.mult,6*sw.kb)&&lastHit){S.shake=Math.max(S.shake,0.24);S.stop=Math.max(S.stop,0.07)}
  if(sectId==='hwasan'&&lastHit)addMark(P.x+sn*2.2,P.z+cs*2.2,1.8,2.2,true);
  if(P.swing==='NS'){const L=[];for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<5.5*RS()&&d>SECT.range+e.rad+0.2)L.push([d,e])}L.sort((a,b)=>a[0]-b[0]);
-  for(const[,e]of L.slice(0,2)){const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz)||1;if(hitEnemy(e,SECT.base*0.5,dx/d,dz/d,3,{quiet:true,aoe:1}))zap(P.x+sn*1.2,1.3,P.z+cs*1.2,e.x,1.2,e.z,{w:0.09,life:0.14,jit:0.45,fork:true})}}
+  for(const[,e]of L.slice(0,2)){const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz)||1;if(hitEnemy(e,SECT.base*0.5,dx/d,dz/d,3,{quiet:true,aoe:1}))zap(P.x+sn*1.2,1.3+ay,P.z+cs*1.2,e.x,1.2,e.z,{w:0.09,life:0.14,jit:0.45,fork:true})}}
  if(sectId==='namgung'&&lastHit&&S.rank<2)fireWave(1);
  if(sectId==='paeng'&&lastHit)S.stop=Math.max(S.stop,0.08);
- if(sectId==='sorim'&&lastHit&&P.armorT>0){const R=RS();aoe(P.x,P.z,4.2*R,SECT.base*1.2,10,{quiet:true});addFx(ringGeo,0xffd36b,P.x,0.3,P.z,0,0,0.4,0.2*R,1.1*R,0.9);burst(P.x,0.4,P.z,18,'gold',7);quake(0.2);netFx({k:'rg',x:+P.x.toFixed(2),z:+P.z.toFixed(2),r:+(4.2*R).toFixed(1),c:3});comboPop()}
+ if(sectId==='sorim'&&lastHit&&P.armorT>0){const R=RS();aoe(P.x,P.z,4.2*R,SECT.base*1.2,10,{quiet:true});addFx(ringGeo,0xffd36b,P.x,0.3+ay,P.z,0,0,0.4,0.2*R,1.1*R,0.9);burst(P.x,0.4+ay,P.z,18,'gold',7);quake(0.2);netFx({k:'rg',x:+P.x.toFixed(2),z:+P.z.toFixed(2),r:+(4.2*R).toFixed(1),c:3});comboPop()}
  if(S.rank>=5&&lastHit){fireWave(2,0.16);fireWave(2,-0.16)}else if(S.rank>=3)fireWave(lastHit?2:1);else if(S.rank>=2&&lastHit)fireWave(1);
  if(sectId==='sorim')S.shake=Math.max(S.shake,lastHit?0.42:0.3)}
 const fistBoxGeo=new THREE.BoxGeometry(0.6,0.52,0.6),knuckleGeo=new THREE.BoxGeometry(0.64,0.2,0.2).translate(0,0.1,0.36),thumbGeo=new THREE.BoxGeometry(0.18,0.18,0.4).translate(0.36,-0.1,0.08);
@@ -1578,7 +1583,7 @@ function waveMesh(col,sc){const mat=new THREE.MeshBasicMaterial({color:col,trans
 function fireWave(size,off){off=off||0;const a=P.face+off,fx=Math.sin(a),fz=Math.cos(a),sc=(size>1?1.9:1.2)*(S.rank>=4?1.25:1)*(S.mode==='duel'?1:1+0.1*S.rank);
  const m=sectId==='sorim'?fistProj((size>1?1.25:0.85)*(S.rank>=4?1.2:1)*(S.mode==='duel'?1:1+0.08*S.rank),S.rank>=3?0xffc94a:0xfff0c8):waveMesh(size>1?0xffe7a0:SECT.col,sc);
  m.position.set(P.x+fx,1.15+PY(),P.z+fz);m.rotation.y=a;
- spawnPProj({x:P.x+fx,z:P.z+fz,dx:fx,dz:fz,sp:26,life:0.45,dmg:SECT.base*(size>1?1.6:0.75)*(1+0.12*Math.max(0,S.rank-3)),rad:sc*0.9,m,fade:m.userData.fade});sfx.wave();
+ spawnPProj({x:P.x+fx,z:P.z+fz,ay:P.y>0.3?PY():0,dx:fx,dz:fz,sp:26,life:0.45,dmg:SECT.base*(size>1?1.6:0.75)*(1+0.12*Math.max(0,S.rank-3)),rad:sc*0.9,m,fade:m.userData.fade});sfx.wave();
  netFx({k:'wv',x:+(P.x+fx).toFixed(2),z:+(P.z+fz).toFixed(2),dx:+fx.toFixed(2),dz:+fz.toFixed(2),s:size,f:sectId==='sorim'?1:0})}
 const NOCANCEL={mangae:1,daegak:1,nakhwa:1,maengho:1,ohodan:1,cdash:1,jewang:1,pounce:1};
 function doDodge(){
@@ -1804,7 +1809,7 @@ function spawn(type,px,pz){
   range:T.range,wind:T.wind,rec:T.rec,pts:T.pts,rad:T.rad,armor:!!T.armor,boss:false,sc,state:'chase',t:0,flash:0,stunT:0,slowT:0,fire:rnd(1,2),
   dead:false,deadT:0,hitDone:false,bar:makeBar(),barY:2.55*sc,strafe:Math.random()<0.5?1:-1,drop:T.drop,glowWind:false};
  burst(x,0.5,z,10,'dust',4);scene.add(e.f.g);enemies.push(e);return e}
-const GSC=6.5,GBOSS=[{hp:6500,dmg:26.4,pats:['stomp','sweep','slam','leap','skysweep','summon']},{hp:9750,dmg:28.8,pats:['bingeom','bingryeon','binggyeol','skysweep','summon']},{hp:13650,dmg:33.6,pats:['slam','sweep','meteor','darkwave','leap','skysweep','summon']}];
+const GSC=6.5,GBOSS=[{hp:4200,dmg:34,pats:['stomp','sweep','slam','leap','skysweep','summon']},{hp:6300,dmg:43,pats:['bingeom','bingryeon','binggyeol','skysweep','summon']},{hp:8900,dmg:55,pats:['slam','sweep','meteor','darkwave','leap','skysweep','summon']}];
 function spawnBoss(){const stage=Math.max(1,Math.ceil(S.wave/(S.ev?2:3))),n=stage-1,idx=n%3,cyc=Math.floor(n/3),B=BOSSES[idx],G=GBOSS[idx];
  const a=Math.random()*TAU;let x=P.x+Math.cos(a)*26,z=P.z+Math.sin(a)*26;const d=Math.hypot(x,z);if(d>ARENA-10){x*=(ARENA-10)/d;z*=(ARENA-10)/d}
  const hm=(1+0.8*cyc)*D().ehp,look=Object.assign({},B.look,{sc:GSC});
@@ -1920,7 +1925,7 @@ const GPAT={
    popText(e.x,e.sc*2.3,e.z,'졸개 소환','hurt');burst(e.x,2,e.z,24,'dark',8)}
   a.t+=dt;e.glowWind=a.t<0.6;return a.t>=0.9}
 };
-function removeEnemy(e){scene.remove(e.f.g);if(e.bar)scene.remove(e.bar);e.f.mats.forEach(m=>m.dispose())}
+function removeEnemy(e){scene.remove(e.f.g);if(e.f.custom)e.f.g.traverse(o=>{if(o.isMesh)o.geometry.dispose();const m=o.material;if(m&&!(m.uniforms&&m.uniforms.fn)){if(m.map)m.map.dispose();m.dispose()}});if(e.bar)scene.remove(e.bar);e.f.mats.forEach(m=>m.dispose())}
 function meleeAI(e,dt,dx,dz,d){
  const f=e.f;let mv=0,armT=-0.4;const spd=e.spd*(e.slowT>0?0.5:1);
  if(e.state!=='stagger'&&e.state!=='strike')e.face=turnTo(e.face,Math.atan2(dx,dz),(e.state==='windup'?5:8)*dt);
@@ -2087,7 +2092,7 @@ function updatePProjs(dt){for(let i=pprojs.length-1;i>=0;i--){const p=pprojs[i];
  if(p.stuck){const f=p.stuck,qx=f.x-p.x,qz=f.z-p.z,qd=Math.hypot(qx,qz);if(qd>0.05){const mv=Math.min(qd,14*dt);p.x+=qx/qd*mv;p.z+=qz/qd*mv}}
  p.m.position.x=p.x;p.m.position.z=p.z;
  const fk=Math.min(1,Math.max(0,p.life*3));for(const f of p.fade)f.mat.opacity=f.base*fk;if(p.tick)p.tick(p,dt);
- for(const e of enemies){if(e.dead||Math.hypot(e.x-p.x,e.z-p.z)>=p.rad+e.rad)continue;
+ for(const e of enemies){if(e.dead||Math.hypot(e.x-p.x,e.z-p.z)>=p.rad+e.rad||(p.ay&&tooLow(e,p.ay)))continue;
   if(p.every){const t=p.hitT.has(e)?p.hitT.get(e):-1e9;if(S.time-t<p.every)continue;p.hitT.set(e,S.time)}else{if(p.hit.has(e))continue;p.hit.add(e)}
   if(hitEnemy(e,p.dmg,p.dx,p.dz,p.kb,p.o)&&p.onHit)p.onHit(p,e);if(pprojs[i]!==p)break}
  if(pprojs[i]===p&&S.mode!=='duel')projProps(p);
@@ -2545,7 +2550,7 @@ function updatePlayer(dt){
  P.inX=fx*iy-fz*ix;P.inZ=fz*iy+fx*ix;const mag=Math.hypot(P.inX,P.inZ);
  let moving=0;
  if(P.dodgeT>0){P.dodgeT-=dt;P.x+=P.dx*24*dt;P.z+=P.dz*24*dt;P.ghostT-=dt;if(P.ghostT<=0){P.ghostT=0.05;spawnGhost()}}
- else{let mv=P.cast?(CASTMOVE[P.cast.kind]||0):1;if(P.atkT>0)mv*=0.35;if(P.slowT>0)mv*=0.55;if(P.stgT>0)mv*=0.3;if(P.lagT>0)mv*=0.25;
+ else{let mv=P.cast?(CASTMOVE[P.cast.kind]||0):1;if(P.atkT>0)mv*=P.y>0.3?0.75:0.35;if(P.slowT>0)mv*=0.55;if(P.stgT>0)mv*=0.3;if(P.lagT>0)mv*=0.25;
   if(mag>0.06&&mv>0){const sp=SECT.spd*rk.spd*mv*(P.y>0.05?1.15:1);P.x+=P.inX*sp*dt;P.z+=P.inZ*sp*dt;moving=Math.min(1,mag);
    if(P.atkT<=0&&!P.cast&&!aimOn())P.face=turnTo(P.face,Math.atan2(P.inX,P.inZ),14*dt)}}
  if(S.aimT>0){S.aimT-=dt;if(aimOn())camYaw=turnTo(camYaw,S.aimTo,dt*2.2)}

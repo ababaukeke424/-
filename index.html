@@ -221,7 +221,7 @@ details.keys summary{cursor:pointer;color:var(--gold);font-weight:700;min-height
 .row output{min-width:2.5em;color:var(--gold);font-weight:700}
 .opts{margin-bottom:14px}
 .card h1.sm{font-size:34px}
-.modes{display:grid;grid-template-columns:auto auto;gap:6px 12px;justify-content:center;align-items:center;margin:2px 0 10px}#evHud{position:fixed;z-index:4;left:50%;transform:translateX(-50%);top:166px;padding:4px 12px;border-radius:10px;background:rgba(0,0,0,.45);color:#f3e6c8;font:700 13px/1.3 sans-serif;pointer-events:none;white-space:nowrap}body:not(.playing) #evHud,body.duel #evHud{display:none}#evRes .sc{font:800 84px/1 "Nanum Myeongjo",serif;margin:6px 0 8px}#evRes .sc span{text-shadow:0 4px 0 #000,0 0 26px currentColor}#evRes .sc small{font-size:18px;color:var(--mute)}#evRes table{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 10px}#evRes td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}#evRes td:last-child{text-align:right;color:var(--gold);font-weight:700}#evReg{display:flex;gap:6px;justify-content:center;margin:4px 0 8px}#evReg input{font-size:16px;width:9em;padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:inherit}#evBoard{font-size:13px}#evBoard .me td{color:#9fe3ff}#over.ev .card>.btns{position:sticky;bottom:-20px;padding:10px 0 20px;margin-bottom:-20px;background:linear-gradient(transparent,rgba(18,12,16,.97) 30%)}#over.ev .stats,#over.ev #oBest{display:none}#over:not(.ev) #evRes{display:none}
+.modes{display:grid;grid-template-columns:auto auto;gap:6px 12px;justify-content:center;align-items:center;margin:2px 0 10px}#evHud{position:fixed;z-index:4;left:50%;transform:translateX(-50%);top:166px;padding:4px 12px;border-radius:10px;background:rgba(0,0,0,.45);color:#f3e6c8;font:700 13px/1.3 sans-serif;pointer-events:none;white-space:nowrap}body:not(.playing) #evHud,body.duel #evHud{display:none}#evRes .sc{font:800 84px/1 "Nanum Myeongjo",serif;margin:6px 0 8px}#evRes .sc span{text-shadow:0 4px 0 #000,0 0 26px currentColor}#evRes .sc small{font-size:18px;color:var(--mute)}#evRes table{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 10px}#evRes td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}#evRes td:last-child{text-align:right;color:var(--gold);font-weight:700}#evReg{display:flex;gap:6px;justify-content:center;margin:4px 0 8px}#evReg button{white-space:nowrap;flex:none}#evReg input::placeholder{font-size:14px;color:#cbbd9f;opacity:1}#evReg input{font-size:16px;width:14.5em;padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:inherit}#evBoard{font-size:13px}#evBoard .me td{color:#9fe3ff}#over.ev .card>.btns{position:sticky;bottom:-20px;padding:10px 0 20px;margin-bottom:-20px;background:linear-gradient(transparent,rgba(18,12,16,.97) 30%)}#over.ev .stats,#over.ev #oBest{display:none}#over:not(.ev) #evRes{display:none}
 #rankV{background:rgba(14,9,14,.93)}#lbRank{margin:2px 0 12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.34);text-align:left}
 .lbH{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute)}.lbH b{font:800 17px/1 "Nanum Myeongjo",serif;color:var(--gold)}
 .lbBig{margin-left:auto;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:rgba(0,0,0,.35);font:700 12.5px "Noto Sans KR",sans-serif}
@@ -373,7 +373,7 @@ details.keys summary{cursor:pointer;color:var(--gold);font-weight:700;min-height
     <div class="kick" id="oKick">검객이 쓰러졌다</div>
     <h1 id="oH">패배</h1>
     <div id="evRes"><div class="sc"><span id="evSc">0</span><small> / 100</small></div><table id="evTb"></table>
-      <div id="evReg"><input id="evNick" maxlength="8" placeholder="닉네임" autocomplete="off"><button class="sub" id="evSend" type="button">순위 등록</button></div>
+      <div id="evReg"><input id="evNick" maxlength="8" placeholder="실명이든 닉네임이든 상관없음" autocomplete="off"><button class="sub" id="evSend" type="button">순위 등록</button></div>
       <p class="dnote" id="evMsg"></p><table id="evBoard"></table></div>
     <div class="stats">
       <div><b id="oWave">0</b><span>도달한 곳</span></div>
@@ -2889,16 +2889,15 @@ function evOver(clear){unlock();S.state='over';atkHeld=false;document.body.class
  $('over').classList.add('ev');$('oH').textContent=clear?'토벌 완료':'패배';$('oKick').textContent=clear?'이벤트 완주 · '+SECT.name:'검객이 쓰러졌다 · '+S.wave+'/6막';
  $('evSc').textContent=r.total;$('evSc').parentNode.className='sc '+evTier(r.total);const tb=$('evTb');tb.textContent='';
  for(const[k,v,m]of r.L){const tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td');a.textContent=k;b.textContent=v+' / '+m;tr.append(a,b);tb.append(tr)}
- try{$('evNick').value=localStorage.getItem('cp-evnick')||''}catch(e){}
- $('evSend').disabled=false;$('evMsg').textContent='닉네임을 넣고 순위 등록을 눌러 주세요';evBoard();
+ $('evNick').value='';
+ $('evSend').disabled=false;$('evMsg').textContent='이름을 넣고 순위 등록을 눌러 주세요 (8글자까지)';evBoard();
  setTimeout(()=>{if(S.state==='over')$('over').classList.remove('hide')},clear?600:1300)}
 function evLocal(){try{return JSON.parse(localStorage.getItem('cp-evboard')||'[]')}catch(e){return[]}}
 function evDraw(list,me){const t=$('evBoard');t.textContent='';if(!list.length){$('evMsg').textContent+=' · 아직 기록이 없어요';return}
  list.slice(0,10).forEach((x,i)=>{const tr=document.createElement('tr');if(me&&x.id===me)tr.className='me';
   for(const v of[(i+1)+'위',x.name,x.sect||'',x.score+'점'+(x.clear?'':'')]){const td=document.createElement('td');td.textContent=v;tr.append(td)}t.append(tr)})}
 function evBoard(me){fetch('/api/rank',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{S.evNet=true;evDraw(d.top||[],me)}).catch(()=>{S.evNet=false;evDraw(evLocal(),me)})}
-function evSend(){if(S.evSent)return;let nm=($('evNick').value||'').trim().slice(0,8);if(!nm){$('evMsg').textContent='닉네임을 먼저 넣어 주세요';return}
- try{localStorage.setItem('cp-evnick',nm)}catch(e){}
+function evSend(){if(S.evSent)return;let nm=($('evNick').value||'').trim().slice(0,8);if(!nm){$('evMsg').textContent='이름을 먼저 넣어 주세요';return}
  const rec={name:nm,score:S.evScore,sect:SECT.name,clear:!!S.evClear};S.evSent=true;$('evSend').disabled=true;$('evMsg').textContent='등록 중…';
  const local=()=>{const l=evLocal();rec.id='L'+Date.now();l.push(rec);l.sort((a,b)=>b.score-a.score);try{localStorage.setItem('cp-evboard',JSON.stringify(l.slice(0,50)))}catch(e){}S.evMine=rec.id;
   $('evMsg').textContent='이 기기에만 저장됐어요 · '+(l.indexOf(rec)+1)+'위';evDraw(l,rec.id)};

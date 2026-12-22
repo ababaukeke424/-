@@ -218,7 +218,7 @@ details.keys summary{cursor:pointer;color:var(--gold);font-weight:700;min-height
 .row output{min-width:2.5em;color:var(--gold);font-weight:700}
 .opts{margin-bottom:14px}
 .card h1.sm{font-size:34px}
-.modes{display:flex;gap:8px;justify-content:center;margin:2px 0 10px;flex-wrap:wrap}#evHud{position:fixed;z-index:4;left:50%;transform:translateX(-50%);top:166px;padding:4px 12px;border-radius:10px;background:rgba(0,0,0,.45);color:#f3e6c8;font:700 13px/1.3 sans-serif;pointer-events:none;white-space:nowrap}body:not(.playing) #evHud{display:none}#evRes .sc{font:800 44px/1.1 "Nanum Myeongjo",serif;color:var(--gold);margin:4px 0}#evRes .sc small{font-size:18px;color:var(--mute)}#evRes table{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 10px}#evRes td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}#evRes td:last-child{text-align:right;color:var(--gold);font-weight:700}#evReg{display:flex;gap:6px;justify-content:center;margin:4px 0 8px}#evReg input{font-size:16px;width:9em;padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:inherit}#evBoard{font-size:13px}#evBoard .me td{color:#9fe3ff}#over.ev .stats,#over.ev #oBest{display:none}#over:not(.ev) #evRes{display:none}
+.modes{display:grid;grid-template-columns:auto auto;gap:6px 12px;justify-content:center;align-items:center;margin:2px 0 10px}#evHud{position:fixed;z-index:4;left:50%;transform:translateX(-50%);top:166px;padding:4px 12px;border-radius:10px;background:rgba(0,0,0,.45);color:#f3e6c8;font:700 13px/1.3 sans-serif;pointer-events:none;white-space:nowrap}body:not(.playing) #evHud{display:none}#evRes .sc{font:800 44px/1.1 "Nanum Myeongjo",serif;color:var(--gold);margin:4px 0}#evRes .sc small{font-size:18px;color:var(--mute)}#evRes table{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 10px}#evRes td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}#evRes td:last-child{text-align:right;color:var(--gold);font-weight:700}#evReg{display:flex;gap:6px;justify-content:center;margin:4px 0 8px}#evReg input{font-size:16px;width:9em;padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:inherit}#evBoard{font-size:13px}#evBoard .me td{color:#9fe3ff}#over.ev .stats,#over.ev #oBest{display:none}#over:not(.ev) #evRes{display:none}
 #rankV{background:rgba(14,9,14,.93)}#lbRank{margin:2px 0 12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.34);text-align:left}
 .lbH{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute)}.lbH b{font:800 17px/1 "Nanum Myeongjo",serif;color:var(--gold)}
 .lbBig{margin-left:auto;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:rgba(0,0,0,.35);font:700 12.5px "Noto Sans KR",sans-serif}
@@ -228,7 +228,14 @@ details.keys summary{cursor:pointer;color:var(--gold);font-weight:700;min-height
 .rkL li.t1{background:rgba(255,211,107,.2)}.rkL li.t2{background:rgba(214,222,235,.15)}.rkL li.t3{background:rgba(205,140,85,.18)}.rkL li.t1 i,.rkL li.t2 i,.rkL li.t3 i{color:#fff}.rkL li.me{outline:2px solid #9fe3ff}
 .rkL.big{font-size:18px;text-align:left;margin-bottom:12px}.rkL.big em{font-size:14px}.lbE{margin:8px 0 0!important;font-size:13px}.lbE:empty{display:none}
 @media (max-width:640px){.rkL{grid-template-columns:minmax(0,1fr);grid-auto-flow:row;grid-template-rows:none!important}#lbL li:nth-child(n+6){display:none}.rkL.big{font-size:15px}}
-@media (max-height:480px){#lbL li:nth-child(n+7){display:none}#lbL{grid-template-rows:repeat(3,auto)!important}}
+@media (max-height:480px){#lbL li:nth-child(n+5),#title .kick{display:none}#lbL{grid-template-rows:repeat(2,auto)!important}}
+.mnote{position:relative;text-align:left;font-size:13.5px;font-weight:700;cursor:pointer;padding:5px 11px;border-radius:9px;border-left:3px solid currentColor;background:rgba(255,255,255,.05)}
+.mnote.n1{color:#a89f93;font-weight:400}.mnote.n2{color:#8fdcff;background:rgba(90,190,255,.12)}.mnote.n3{color:#ffd36b;background:rgba(255,200,80,.14)}
+.mbtn.ev{border-color:#ffd36b;color:#ffd36b;animation:evGlow 1.6s ease-in-out infinite alternate}@keyframes evGlow{from{box-shadow:0 0 2px rgba(255,211,107,.2)}to{box-shadow:0 0 16px rgba(255,211,107,.65)}}
+.lbOnly{color:#ffd36b;font-weight:700}
+.pvpTip{max-width:470px;margin:0 auto 10px;text-align:left;font-size:13.5px;color:#d8f1ff;padding:9px 14px;border-radius:11px;border:1px solid rgba(120,210,255,.55);background:rgba(70,170,240,.13)}#title:not(.duel) .pvpTip{display:none}.pvpTip b{color:#8fdcff}.pvpTip ol{margin:4px 0 0;padding-left:1.4em}.pvpTip em{font-style:normal;font-weight:700;color:#fff}
+@media (max-height:480px) and (min-width:641px){.modes{grid-auto-flow:column;grid-template-rows:auto auto;grid-template-columns:repeat(3,auto);gap:4px 12px}.mnote{font-size:12px;padding:3px 9px;text-align:center}}
+@media (max-width:640px){.lbH{flex-wrap:wrap}.lbOnly{order:5;width:100%}.mnote{font-size:12.5px;padding:5px 8px}.modes{gap:6px 8px}.modes .mbtn{padding:0 14px}}
 .mbtn{min-height:44px;padding:0 22px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);font:800 16px "Nanum Myeongjo",serif;color:var(--mute)}
 .mbtn.on{background:linear-gradient(#4a1f18,#2a120e);border-color:var(--gold);color:var(--gold)}
 .obtn{padding:0 14px!important}
@@ -246,8 +253,13 @@ details.keys summary{cursor:pointer;color:var(--gold);font-weight:700;min-height
   <div class="card wide">
     <div class="kick">3D 무협 액션</div>
     <h1>청풍검객</h1>
-    <div id="lbRank"><div class="lbH"><b>이벤트 순위</b><span id="lbN"></span><button class="lbBig" id="lbOpen" type="button">크게 보기</button></div><ol class="rkL" id="lbL"></ol><p class="lbE" id="lbE">순위를 불러오는 중…</p></div>
-    <div class="modes"><button class="mbtn on" type="button" data-m="wave">보스 토벌</button><button class="mbtn" type="button" data-m="duel">비무 대결</button><button class="mbtn" type="button" data-m="event">이벤트</button></div>
+    <div id="lbRank"><div class="lbH"><b>이벤트 순위</b><span id="lbN"></span><span class="lbOnly">※ 이벤트 모드 기록만 올라가요</span><button class="lbBig" id="lbOpen" type="button">크게 보기</button></div><ol class="rkL" id="lbL"></ol><p class="lbE" id="lbE">순위를 불러오는 중…</p></div>
+    <div class="modes">
+      <button class="mbtn on" type="button" data-m="wave">보스 토벌</button><span class="mnote n1" data-m="wave">연습용 · 순위 기록 안 됨</span>
+      <button class="mbtn" type="button" data-m="duel">비무 대결</button><span class="mnote n2" data-m="duel">옆자리 친구랑 1대1!</span>
+      <button class="mbtn ev" type="button" data-m="event">이벤트</button><span class="mnote n3" data-m="event">★ 여기서만 순위에 기록돼요</span>
+    </div>
+    <div class="pvpTip"><b>옆자리랑 1대1 하는 법</b><ol><li>둘 다 문파를 고르고, 아래로 내려 <em>온라인</em>을 눌러요</li><li>한 명이 <em>방 만들기</em>를 누르면 코드 4자리가 나와요</li><li>옆 사람이 그 코드를 넣고 <em>참가</em>를 누르면 시작!</li></ol></div>
     <p id="titleP">졸개를 쓸어 내고 산만 한 거대 보스를 쓰러뜨려라. 경지가 오를수록 점프와 기술이 끝없이 강해진다.</p>
     <div class="sects">
       <button class="sect on" type="button" data-s="hwasan" style="--c:#f59ac0">
@@ -2978,7 +2990,7 @@ $('start').addEventListener('click',startSel);$('again').addEventListener('click
 $('pauseB').addEventListener('click',pause);$('viewB').addEventListener('click',nextView);$('viewP').addEventListener('click',nextView);
 $('gfxP').addEventListener('click',()=>{S.gfx=S.gfx==='high'?'low':'high';applyGfx()});
 $('shkP').addEventListener('click',()=>setShk(S.shk==='strong'?'weak':S.shk==='weak'?'off':'strong'));$('resume').addEventListener('click',resume);$('toTitle').addEventListener('click',toTitle);
-for(const b of document.querySelectorAll('.mbtn'))b.addEventListener('click',()=>setMode(b.dataset.m));
+for(const b of document.querySelectorAll('.mbtn,.mnote'))b.addEventListener('click',()=>setMode(b.dataset.m));
 for(const b of document.querySelectorAll('.kbtn'))b.addEventListener('click',()=>setKind(b.dataset.k));
 for(const b of document.querySelectorAll('.obtn'))b.addEventListener('click',()=>setOpp(b.dataset.o));
 $('drAgain').addEventListener('click',duelAgain);$('drHome').addEventListener('click',toTitle);

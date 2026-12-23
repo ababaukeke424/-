@@ -1057,7 +1057,7 @@ function fighter(o){const G1=geos(),hero=!!(o.sword||o.wraps||o.knives),g=new TH
  {const sc=o.sc||1,bk=o.bulk||1;g.scale.set(sc*bk,sc,sc*bk)}
  const px=()=>new THREE.Object3D(),f={g,up:px(),legL:px(),legR:px(),armL:px(),armR:px(),mats,ph:0,armLock:false,handM,shell,fists,tip,hilt:sw,handL:pmL,bolt:!!o.bolt,goldOn:false,outs,kn,core:ch,fxA,dyn};
  f.up.rotation.order='YXZ';f.armR.rotation.x=-0.35;
- f.rg={J,T,B,sword:sw,skirt:sg,hem,hands,rib,hero,sd:o.sword||w!=='none',sc:o.sc||1,cur:null,tgt:new Float32Array(PN),off:new Float32Array(PN),tmp:new Float32Array(PN),or:12,key:'',clip:null,name:'',ct:0,cd:1,vx:0,vz:0,wy:0,ph:Math.random()*TAU,lx:0,lz:0,ly:0,yaw:0,init:0,lag:[0,0,0,0],tws:[0,0],kick:0,ks:0,dip:0,dv:0,air0:0,cb:0,edge:V(-1,0,0),bp:V(0,0,1),t:Math.random()*9,flip:0,st:o.st||(o.sword==='maehwa'?'hwasan':o.sword==='taeguk'?'mudang':o.sword==='maengho'?'paeng':o.sword==='changgung'?'namgung':o.wraps?'sorim':o.knives?'dangga':w==='big'?'big':w==='none'?'cast':'mob')};
+ f.rg={J,T,B,sword:sw,skirt:sg,hem,hands,rib,hero,sd:o.sword||w!=='none',sc:o.sc||1,cur:null,tgt:new Float32Array(PN),off:new Float32Array(PN),tmp:new Float32Array(PN),or:12,key:'',clip:null,name:'',ct:0,cd:1,vx:0,vz:0,wy:0,ph:Math.random()*TAU,lx:0,lz:0,ly:0,yaw:0,init:0,lag:[0,0,0,0],tws:[0,0],kick:0,ks:0,dip:0,dv:0,air0:0,cb:0,edge:V(-1,0,0),bp:V(0,0,1),t:Math.random()*9,st:o.st||(o.sword==='maehwa'?'hwasan':o.sword==='taeguk'?'mudang':o.sword==='maengho'?'paeng':o.sword==='changgung'?'namgung':o.wraps?'sorim':o.knives?'dangga':w==='big'?'big':w==='none'?'cast':'mob')};
  return f}
 const SKIN_IN=new THREE.MeshBasicMaterial({color:0x14110f,side:THREE.BackSide});
 /* ---------- 계산 도구 ---------- */
@@ -1293,24 +1293,22 @@ function step(f,dt,E){const R=f.rg,g=f.g,J=R.J;if(!R)return;dt=Math.min(dt,0.05)
  const o=R.cur,ai=E.air>0.12;
  // 숨쉬기, 맞은 충격, 착지
  const br=Math.sin(R.t*1.9)*(1-R.mv)*(C?0.3:1);if(E.hurt&&!R.h0){R.ks=1;R.kr=(Math.random()-0.5)*1.4}R.h0=E.hurt;R.ks*=Math.exp(-dt*7);if(R.air0>0.5&&!ai)R.dv=-Math.min(2.6,1+R.air0*0.25);R.air0=ai?Math.max(R.air0,E.air):0;R.dv+=(-R.dip*190-R.dv*17)*dt;R.dip=clamp(R.dip+R.dv*dt,-0.2,0.06);
- if(R.flip>0){R.flip=Math.max(0,R.flip-dt/0.4);if(!ai)R.flip=0}const fl=R.flip>0?1-R.flip:0,fk=Math.sin(Math.PI*fl);
  const st=E.stun?1:0;R.sw=(R.sw||0)+(st-(R.sw||0))*Math.min(1,dt*8);
  const ks=R.ks,wb=R.sw*Math.sin(R.t*7);
- R.T.rotation.set(o[38]+sm(fl)*TAU,o[37],o[39]);
+ R.T.rotation.set(o[38],o[37],o[39]);
  const hip=W[0].set(o[0]+wb*0.05,HIP+o[1]+R.dip+br*0.004-ks*0.03,o[2]-ks*0.06);
  // 땅을 디딘 발이 닿게 골반을 낮춘다
- const FT=[W[1].set(o[26],ANK+Math.max(0,o[29])+Math.max(0,o[30])*0.09+fk*0.42,o[27]+fk*0.18),W[2].set(o[31],ANK+Math.max(0,o[34])+Math.max(0,o[35])*0.09+fk*0.42,o[32]+fk*0.18)];
- e1.set(o[4]-ks*0.14+fk*0.7,o[3],o[5],'YXZ');q1.setFromEuler(e1);
+ const FT=[W[1].set(o[26],ANK+Math.max(0,o[29])+Math.max(0,o[30])*0.09,o[27]),W[2].set(o[31],ANK+Math.max(0,o[34])+Math.max(0,o[35])*0.09,o[32])];
+ e1.set(o[4]-ks*0.14,o[3],o[5],'YXZ');q1.setFromEuler(e1);
  for(const s of[0,1]){a1.set(s?-0.092:0.092,-0.02,0).applyQuaternion(q1).add(hip);const F=FT[s],h=Math.hypot(F.x-a1.x,F.z-a1.z),mx=(TH+SH)*0.992;if(!ai&&F.y<0.24){const need=F.y+Math.sqrt(Math.max(0.05,mx*mx-h*h));if(a1.y>need)hip.y-=(a1.y-need)}}
  J.hip.position.copy(hip);J.hip.quaternion.copy(q1);
- const ct=W[3].set(0,CHY-HIP,0).applyQuaternion(q1).add(hip);e1.set(o[7]+br*0.012-ks*0.3+fk*0.7,o[6]+ks*(R.kr||0)*0.5,o[8]+wb*0.12,'YXZ');q2.setFromEuler(e1).premultiply(q1);J.chest.position.copy(ct);J.chest.quaternion.copy(q2);
- const nk=W[4].set(0,NKY,0).applyQuaternion(q2).add(ct);e1.set(o[10]+ks*0.35+0.12*R.sw+fk*0.8,o[9],wb*0.25,'YXZ');q3.setFromEuler(e1);J.head.quaternion.copy(q2).slerp(q3,0.78);J.head.position.copy(nk);
+ const ct=W[3].set(0,CHY-HIP,0).applyQuaternion(q1).add(hip);e1.set(o[7]+br*0.012-ks*0.3,o[6]+ks*(R.kr||0)*0.5,o[8]+wb*0.12,'YXZ');q2.setFromEuler(e1).premultiply(q1);J.chest.position.copy(ct);J.chest.quaternion.copy(q2);
+ const nk=W[4].set(0,NKY,0).applyQuaternion(q2).add(ct);e1.set(o[10]+ks*0.35+0.12*R.sw,o[9],wb*0.25,'YXZ');q3.setFromEuler(e1);J.head.quaternion.copy(q2).slerp(q3,0.78);J.head.position.copy(nk);
  // 다리
  for(const s of[0,1]){const n=s?'R':'L',i=s?31:26,A=W[5].set(s?-0.092:0.092,-0.02,0).applyQuaternion(q1).add(hip),F=FT[s],yf=o[i+2],E2=R['kn'+n]||(R['kn'+n]=V()),pole=W[6].set(Math.sin(yf*0.7+o[3]*0.3)+(s?-0.12:0.12),0.12,Math.cos(yf*0.7+o[3]*0.3));ik(A,F,TH,SH,pole,E2);
   const th=J['th'+n],sh=J['sh'+n],ft=J['ft'+n];th.position.copy(A);orient(th,W[7].copy(E2).sub(A),pole);sh.position.copy(E2);orient(sh,W[7].copy(F).sub(E2),pole);ft.position.copy(F);e1.set(o[i+4]+(ai?0.25:0),yf,0,'YXZ');ft.quaternion.setFromEuler(e1);(R['hp'+n]||(R['hp'+n]=V())).copy(A);(R['an'+n]||(R['an'+n]=V())).copy(F)}
  // 칼
- const by=br*0.006+R.dip*0.7,Rh=W[8].set(o[11],o[12]+by-ks*0.04,o[13]-ks*0.08+fk*0),Lh=W[9].set(o[20]+ks*0.08,o[21]+by,o[22]-ks*0.06);
- if(fk>0){Rh.lerp(a1.set(-0.3,1.0,0.25),fk*0.8);Lh.lerp(a1.set(0.26,1.0,0.3),fk*0.8)}
+ const by=br*0.006+R.dip*0.7,Rh=W[8].set(o[11],o[12]+by-ks*0.04,o[13]-ks*0.08),Lh=W[9].set(o[20]+ks*0.08,o[21]+by,o[22]-ks*0.06);
  const b=W[10].set(o[14],o[15],o[16]);if(b.lengthSq()<1e-4)b.set(0,0,1);b.normalize();
  if(R.sd){a1.copy(b).sub(R.bp);const sp=a1.length();if(sp>0.03){a1.addScaledVector(b,-a1.dot(b)).normalize();if(R.st!=='paeng'&&R.st!=='mob'&&a1.dot(R.edge)<0)a1.negate();R.edge.lerp(a1,Math.min(1,dt*30))}R.bp.copy(b);
   const ed=W[11].copy(R.edge).addScaledVector(b,-R.edge.dot(b));if(ed.lengthSq()<1e-3)ed.set(0,-1,0).addScaledVector(b,b.y);if(ed.lengthSq()<1e-3)ed.set(1,0,0);ed.normalize();R.edge.copy(ed);
@@ -4404,9 +4402,8 @@ function rigPlayer(dt){const f=P.f,R=f.rg;if(!R)return;const c=P.cast,play=S.sta
  E.air=P.y;E.vy=P.vy;E.fall=P.fall;E.dodge=play&&P.dodgeT>0;E.cb=S.state==='play'&&(near<9||R.hot>0||S.mode==='duel');E.hurt=P.hurtT>0;E.stun=P.stgT>0.25;E.der=false;E.legs=false;E.nolean=true;
  if(S.state==='over'||P.down||(DUEL.on&&DUEL.phase==='end'&&DUEL.loser==='me')){RIG.act(f,'dead',Math.min(8,(R.dT=(R.dT||0)+dt)),1)}
  else{R.dT=0;const fs=f.fists.length||f.kn.length;
-  if(P.jumps!==R.j0){if(P.jumps>(R.j0||0)&&P.jumps>=2)R.flip=1;R.j0=P.jumps}
   if(P.plunge){RIG.act(f,fs?'plungeF':'plungeS',0,1);R.pl=1}
-  else{if(R.pl){R.pl=0;if(P.y<=0.1){RIG.act(f,fs?'landF':'landS',0,1);R.flip=0}}
+  else{if(R.pl){R.pl=0;if(P.y<=0.1){RIG.act(f,fs?'landF':'landS',0,1)}}
    if(P.dodgeT>0){RIG.stop(f)}
    else if(P.atkT>0)RIG.act(f,sectId+P.swing,1-Math.max(0,P.atkT)/P.atkDur,P.atkDur);
    else if(c){if(c.fired&&c.ft===undefined)c.ft=c.t;const q=RIG.cast(sectId,c.kind,c.t,c.dur,c);if(q)RIG.act(f,q[0],q[1],q[2])}}}

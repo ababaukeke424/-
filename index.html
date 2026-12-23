@@ -1256,8 +1256,8 @@ const sm=k=>k*k*(3-2*k),mixA=(o,i,v,k)=>{o[i]+=(v-o[i])*k};
 function foot(o,i,c,st,A,dx,dz,bx,lift,yaw,k){let al,ly=0,pt=0;if(c<st){const q=c/st;al=A*(1-2*q);pt=q>0.6?(q-0.6)/0.4*0.55:q<0.15?-0.25*(1-q/0.15):0;ly=pt>0?pt*0.10:0}else{const q=(c-st)/(1-st),e=sm(q);al=A*(2*e-1);ly=lift*Math.pow(Math.sin(Math.PI*Math.pow(q,0.78)),1.1)+0.055*(1-q);pt=q<0.55?lerp(0.55,1.0,q/0.3>1?1:q/0.3)*(1-Math.max(0,q-0.3)/0.25):-0.3*(q-0.55)/0.45}
  mixA(o,i,bx+dx*al,k);mixA(o,i+1,dz*al-0.03,k);mixA(o,i+2,yaw,k);mixA(o,i+3,ly,k);mixA(o,i+4,pt,k);return al/Math.max(0.01,A)}
 function base(f,R,E,out,dt){const I=IDLE[R.st],C=GUARD[R.st],cb=sm(R.cb);for(let i=0;i<PN;i++)out[i]=I[i]+(C[i]-I[i])*cb;
- const sp=Math.hypot(R.vx,R.vz),mv=E.air>0.12?0:clamp((sp-0.35)/1.1,0,1);R.mv=mv;
- if(mv>0){const r=clamp(sp/7,0,1.15),dx=R.vx/sp,dz=R.vz/sp,L=1.2+0.27*sp,st=lerp(0.62,0.36,Math.min(1,r)),A=Math.min(0.52,L*st/2),lift=lerp(0.08,0.27,r),fw=Math.max(0,dz);R.ph=(R.ph+dt*TAU*Math.min(sp,9)/L)%TAU;
+ const sp=Math.hypot(R.vx,R.vz),AR=E.air>0.12,mv=AR?(R.mvL||0):clamp((sp-0.35)/1.1,0,1);R.mvL=mv;R.mv=AR?0:mv;
+ if(mv>0){const r=clamp(sp/7,0,1.15),dx=R.vx/sp,dz=R.vz/sp,L=1.2+0.27*sp,st=lerp(0.62,0.36,Math.min(1,r)),A=Math.min(0.52,L*st/2),lift=lerp(0.08,0.27,r),fw=Math.max(0,dz);if(!AR)R.ph=(R.ph+dt*TAU*Math.min(sp,9)/L)%TAU;
   const cL=(R.ph/TAU)%1,cR=(cL+0.5)%1,yw=dx*0.5*(dz<-0.2?-1:1),sL=foot(out,26,cL,st,A,dx,dz,0.085+0.03*(1-fw),lift,0.08+yw,mv);foot(out,31,cR,st,A,dx,dz,-0.085-0.03*(1-fw),lift,-0.08+yw,mv);
   const s2=Math.cos(2*R.ph+0.9);mixA(out,0,0,mv);mixA(out,1,-0.07-0.035*r+0.032*s2*(0.4+r),mv);mixA(out,2,0,mv);mixA(out,3,-0.17*sL*fw+yw*0.45,mv);mixA(out,4,dz*(0.06+0.20*r),mv);mixA(out,5,-dx*0.13*r,mv);
   mixA(out,6,0.26*sL*fw-yw*0.35,mv);mixA(out,7,dz*0.05*r,mv);mixA(out,8,0,mv);mixA(out,10,-dz*0.03,mv);
@@ -1267,9 +1267,18 @@ function base(f,R,E,out,dt){const I=IDLE[R.st],C=GUARD[R.st],cb=sm(R.cb);for(let
    const q=[0.25,1.16-0.08*sw,0.12-0.30*sw,0.5,-0.4,-1];for(let i=0;i<6;i++)mixA(out,20+i,q[i],t);mixA(out,40,0,t>0.4?1:0)}
   else{const q=[0.25,1.16-0.08*sL,0.12-0.28*sL,0.5,-0.4,-1];if(cb<0.5)for(let i=0;i<6;i++)mixA(out,20+i,q[i],t)}}
  // 공중
- const ak=clamp(E.air/0.35,0,1)*(E.fall?0.6:1);if(ak>0){const u=clamp((E.vy||0)/8,-1,1)*0.5+0.5,T=(i,a,b)=>mixA(out,i,lerp(b,a,u),ak);
-  [[26,0.12,0.16],[27,-0.34,0.20],[28,0.2,0.3],[29,0.16,0.14],[30,1.0,0.35],[31,-0.10,-0.16],[32,0.24,-0.20],[33,-0.1,-0.4],[34,0.46,0.10],[35,0.45,0.6]].forEach(q=>T(q[0],q[1],q[2]));T(1,0.02,-0.02);T(2,0,0);T(3,0.1,0);T(4,0.12,0.04);T(6,0.05,0);T(7,-0.06,0.06);T(9,0,0);T(10,-0.12,0.18);
-  if(!(R.st==='paeng'&&R.cb>0.5)){const a=R.sd?[-0.50,1.28,-0.12,-0.40,-0.22,-0.89]:[-0.46,1.30,0.12,0,0,1],b=R.sd?[-0.56,1.56,0.02,-0.62,0.28,-0.73]:[-0.56,1.56,0.05,0,0,1];for(let i=0;i<6;i++)T(11+i,a[i],b[i]);const c=[0.44,1.38,0.30],d=[0.58,1.60,0.06];for(let i=0;i<3;i++)T(20+i,c[i],d[i]);mixA(out,36,0,ak)}}
+ // 가볍게: 팔은 몸에 붙이고, 앞무릎만 살짝 들고, 뒷다리는 길게 뻗는다. 공중에서 다시 뛰면 발을 바꿔 디딘다
+ {const tg=AR?(E.fall?0.6:1):0;R.ak=(R.ak||0)+(tg-(R.ak||0))*(1-Math.exp(-dt*(AR?15:13)));if(!AR&&R.ak<0.01)R.ak=0;const vy=E.vy||0;if(!AR)R.js=0;else if(R.arP&&vy-(R.vy0||0)>3.5)R.js=R.js?0:1;R.arP=AR;R.vy0=vy;R.jk=R.ak<0.05?R.js:(R.jk||0)+(R.js-(R.jk||0))*(1-Math.exp(-dt*13));
+  const ut=clamp(vy/7,-1,1)*0.5+0.5;R.au=R.ak<0.05?ut:(R.au||0)+(ut-(R.au||0))*(1-Math.exp(-dt*11))}
+ const ak=R.ak;if(ak>0){const u=sm(clamp(R.au,0,1)),jk=R.jk,T=(i,a,b)=>mixA(out,i,lerp(b,a,u),ak),fz=clamp(R.vz/8,-1,1),fx=clamp(R.vx/8,-1,1);
+  // [앞발, 뒷발] 오를 때 / 내려올 때: 앞뒤, 높이, 발끝
+  const FU=[0.10,0.29,0.70],BU=[-0.27,0,1.25],FD=[0.07,0.03,0.60],BD=[-0.12,0.05,0.95];
+  for(const s of[0,1]){const w=s?jk:1-jk,b=s?31:26,m=(k)=>lerp(lerp(BD[k],BU[k],u),lerp(FD[k],FU[k],u),w);mixA(out,b,s?-0.085:0.085,ak);mixA(out,b+1,m(0),ak);mixA(out,b+2,s?-0.12:0.12,ak);mixA(out,b+3,m(1),ak);mixA(out,b+4,m(2),ak)}
+  const y=(1-2*jk)*0.10;mixA(out,0,0,ak);T(1,0.07,0.05);T(2,0,0);T(3,-y,-y*0.4);mixA(out,4,0.05+0.10*fz,ak);mixA(out,5,-0.07*fx,ak);T(6,y*0.8,y*0.3);T(7,-0.03,0.05);T(8,0,0);T(9,0,0);T(10,-0.06,0.10);
+  if(!(R.st==='paeng'&&R.cb>0.5)){
+   if(R.sd){const a=[-0.31,1.10,-0.13,-0.14,-0.42,-0.90],b=[-0.36,1.16,-0.05,-0.26,-0.28,-0.93];for(let i=0;i<6;i++)T(11+i,a[i],b[i]);const c=[0.16,1.34,0.24],d=[0.26,1.18,0.13];for(let i=0;i<3;i++)T(20+i,c[i],d[i])}
+   else{const a=[-0.21,1.20,0.08],b=[-0.27,1.14,0.05],c=[0.18,1.30,0.18],d=[0.27,1.16,0.09];for(let i=0;i<3;i++){T(11+i,a[i],b[i]);T(20+i,c[i],d[i])}}
+   const e=[-0.7,-0.2,-0.75],g=[0.75,-0.35,-0.5];for(let i=0;i<3;i++){mixA(out,17+i,e[i],ak);mixA(out,23+i,g[i],ak)}mixA(out,36,0,ak)}}
  if(R.dg>0.01){const k=sm(Math.min(1,R.dg)),dx=R.dx,dz=R.dz,Z=(i,v)=>mixA(out,i,v,k);Z(1,-0.30);Z(3,dx*0.5);Z(4,dz*0.42);Z(5,-dx*0.42);Z(6,dx*0.2);Z(7,dz*0.16+0.08);Z(8,-dx*0.1);Z(10,-0.25*dz);const s=dx>0.3?-1:1;Z(26,0.11+dx*0.44*s);Z(27,dz*0.44*s);Z(29,s>0?0.02:0.10);Z(30,s>0?0:0.8);Z(31,-0.11-dx*0.44*s);Z(32,-dz*0.44*s);Z(34,s>0?0.10:0.02);Z(35,s>0?0.8:0);
   Z(11,-0.42-dx*0.22);Z(12,1.16);Z(13,-0.08-dz*0.3);if(R.sd){Z(14,-0.3-dx*0.6);Z(15,0.12);Z(16,-dz-0.15)}Z(20,0.42-dx*0.22);Z(21,1.20);Z(22,-0.02-dz*0.3);Z(36,0)}}
 /* ---------- 한 걸음 ---------- */
@@ -1283,7 +1292,7 @@ function step(f,dt,E){const R=f.rg,g=f.g,J=R.J;if(!R)return;dt=Math.min(dt,0.05)
  // 이번 순간의 목표 자세
  const T=R.tgt;base(f,R,E,T,dt);let key='base',C=R.clip;
  if(C&&!R.drv){if(C.loop||R.ct>=C.end||E.dodge)C=R.clip=null;else R.ct+=dt/R.cd}
- if(C){key=R.name+R.sid;const M=R.tmp;samp(C,R.ct,M);const mv=R.mv*(C.legs||0),ak=clamp(E.air/0.35,0,1)*(R.name.startsWith('plunge')||C.legs===2?0:1);
+ if(C){key=R.name+R.sid;const M=R.tmp;samp(C,R.ct,M);const mv=R.mv*(C.legs||0),ak=(R.ak||0)*(R.name.startsWith('plunge')||C.legs===2?0:1);
   for(const i of[26,27,28,29,30,31,32,33,34,35])M[i]=lerp(M[i],T[i],Math.max(mv*0.9,ak*0.85));M[1]=lerp(M[1],T[1],Math.max(mv*0.6,ak*0.8));M[2]=lerp(M[2],0,mv*0.6);const pk=mv*0.55;M[6]+=M[3]*pk;M[3]=lerp(M[3],T[3],pk);T.set(M)}
  else if(E.der){key='der';derive(f,R,T,E.legs)}
  else if(!E.nolean)T[7]+=f.up.rotation.x*0.6;
@@ -1292,7 +1301,7 @@ function step(f,dt,E){const R=f.rg,g=f.g,J=R.J;if(!R)return;dt=Math.min(dt,0.05)
  const c=R.cur;if(!c)R.cur=Float32Array.from(T);else{if(key!==R.key){for(let i=0;i<PN;i++)R.off[i]=c[i]-T[i];R.off[37]=wrapA(R.off[37]);R.off[38]=wrapA(R.off[38]);R.off[3]=wrapA(R.off[3]);R.or=key==='base'?9:key==='der'?16:R.name[0]==='k'||R.name[0]==='u'?22:32}const d=Math.exp(-R.or*dt);for(let i=0;i<PN;i++){R.off[i]*=d;c[i]=T[i]+R.off[i]}}R.key=key;
  const o=R.cur,ai=E.air>0.12;
  // 숨쉬기, 맞은 충격, 착지
- const br=Math.sin(R.t*1.9)*(1-R.mv)*(C?0.3:1);if(E.hurt&&!R.h0){R.ks=1;R.kr=(Math.random()-0.5)*1.4}R.h0=E.hurt;R.ks*=Math.exp(-dt*7);if(R.air0>0.5&&!ai)R.dv=-Math.min(2.6,1+R.air0*0.25);R.air0=ai?Math.max(R.air0,E.air):0;R.dv+=(-R.dip*190-R.dv*17)*dt;R.dip=clamp(R.dip+R.dv*dt,-0.2,0.06);
+ const br=Math.sin(R.t*1.9)*(1-R.mv)*(C?0.3:1);if(E.hurt&&!R.h0){R.ks=1;R.kr=(Math.random()-0.5)*1.4}R.h0=E.hurt;R.ks*=Math.exp(-dt*7);if(R.air0>0.5&&!ai)R.dv=-Math.min(1.5,0.55+R.air0*0.16);R.air0=ai?Math.max(R.air0,E.air):0;R.dv+=(-R.dip*190-R.dv*17)*dt;R.dip=clamp(R.dip+R.dv*dt,-0.2,0.06);
  const st=E.stun?1:0;R.sw=(R.sw||0)+(st-(R.sw||0))*Math.min(1,dt*8);
  const ks=R.ks,wb=R.sw*Math.sin(R.t*7);
  R.T.rotation.set(o[38],o[37],o[39]);

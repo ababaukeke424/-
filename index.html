@@ -1853,7 +1853,7 @@ function spawn(type,px,pz){
   range:T.range,wind:T.wind,rec:T.rec,pts:T.pts,rad:T.rad,armor:!!T.armor,boss:false,sc,state:'chase',t:0,flash:0,stunT:0,slowT:0,fire:rnd(1,2),
   dead:false,deadT:0,hitDone:false,bar:makeBar(),barY:2.55*sc,strafe:Math.random()<0.5?1:-1,drop:T.drop,glowWind:false};
  burst(x,0.5,z,10,'dust',4);scene.add(e.f.g);enemies.push(e);return e}
-const GSC=3.5,GBOSS=[{hp:4200,dmg:34,ehp:4800,edm:42,pats:['stomp','sweep','slam','leap','skysweep','summon']},{hp:6300,dmg:43,ehp:8400,edm:50,pats:['bingeom','bingryeon','binggyeol','skysweep','summon']},{hp:8900,dmg:55,ehp:16800,edm:70,pats:['slam','sweep','meteor','darkwave','leap','skysweep','summon']}];
+const GSC=3.5,GBOSS=[{hp:4200,dmg:34,ehp:4800,edm:42,pats:['stomp','sweep','slam','leap','skysweep','summon']},{hp:6300,dmg:43,ehp:8400,edm:50,pats:['bingeom','bingryeon','binggyeol','skysweep','summon']},{hp:8900,dmg:55,ehp:16800,edm:70,pats:['slam','sweep','meteor','darkwave','leap','skysweep','gunrim','heupseong','summon']}];
 function spawnBoss(){const stage=Math.max(1,Math.ceil(S.wave/(S.ev?2:3))),n=stage-1,idx=n%3,cyc=Math.floor(n/3),B=BOSSES[idx],G=S.ev?Object.assign({},GBOSS[idx],{hp:GBOSS[idx].ehp,dmg:GBOSS[idx].edm}):GBOSS[idx];
  const a=Math.random()*TAU;let x=P.x+Math.cos(a)*26,z=P.z+Math.sin(a)*26;const d=Math.hypot(x,z);if(d>ARENA-10){x*=(ARENA-10)/d;z*=(ARENA-10)/d}
  const hm=(1+0.8*cyc)*D().ehp,look=Object.assign({},B.look,{sc:GSC});
@@ -1870,7 +1870,7 @@ function giantWeak(e){const hb=1+0.12*Math.max(0,PY()-1.3),dx=e.x-P.x,dz=e.z-P.z
  hitEnemy(e,SECT.base*1.8*hb,dx/d,dz/d,0,{weak:1,u:1});popText(P.x,PY()+2.2,P.z,'급소 일격!','crit');
  quake(0.6);S.stop=Math.max(S.stop,0.09);burst(P.x,PY(),P.z,18,SECT.pk,8);addFx(ringGeo,SECT.col,P.x,PY(),P.z,0,0,0.35,0.4,2.2,0.9);sfx.crit();
  P.plunge=false;P.vy=8.5;P.jumps=Math.max(0,P.jumps-1);P.plCD=PL_CD;P.atkT=0}
-function giantKneel(e){e.kneelT=3.5;e.act=null;e.glowWind=false;e.f.armLock=false;e.f.legLock=true;e.f.up.rotation.y=0;e.brk=0;banner('약점 노출','높이 뛰어올라 내려찍으면 급소 일격');quake(0.7);sfx.boom();
+function giantKneel(e){if(e.act&&e.act.z)dropZone(e.act.z);e.kneelT=3.5;e.act=null;e.glowWind=false;e.f.armLock=false;e.f.legLock=true;e.f.up.rotation.y=0;e.brk=0;banner('약점 노출','높이 뛰어올라 내려찍으면 급소 일격');quake(0.7);sfx.boom();
  if(!e.core){e.core=new THREE.Mesh(coreGeo,new THREE.MeshBasicMaterial({color:0xffd36b,transparent:true,opacity:0.85,blending:THREE.AdditiveBlending,depthWrite:false}));e.core.position.set(0,1.5,0.28);e.f.up.add(e.core)}}
 function giantStep(e,s){const fx=e.x+Math.cos(e.face)*0.4*s,fz=e.z-Math.sin(e.face)*0.4*s,dist=Math.hypot(P.x-fx,P.z-fz);
  quake(0.3*clamp(1-dist/45,0.12,1));burst(fx,0.3,fz,10,'dust',6);addMark(fx,fz,1.8,2.2,false,INK);sfx.thud();hitProps(fx,fz,1.7,9999,e.x,e.z);
@@ -1890,7 +1890,7 @@ const GSEC={
 };
 function giantPick(e,d){const L=e.pats,r=Math.random();
  if(e.sumCD<=0&&L.includes('summon')&&enemies.filter(x=>!x.dead&&!x.boss).length<6&&r<0.3){e.sumCD=16;return{name:'summon'}}
- const near=L.filter(n=>['stomp','sweep','slam','nova','skysweep','bingeom','binggyeol'].includes(n)),far=L.filter(n=>['leap','icicle','meteor','darkwave','bingryeon','bingeom'].includes(n)),pool=d<14||!far.length?near:(Math.random()<0.7?far:near);
+ const near=L.filter(n=>['stomp','sweep','slam','nova','skysweep','bingeom','binggyeol','gunrim','heupseong'].includes(n)),far=L.filter(n=>['leap','icicle','meteor','darkwave','bingryeon','bingeom','gunrim','heupseong'].includes(n)),pool=d<14||!far.length?near:(Math.random()<0.7?far:near);
  return{name:pool[Math.floor(Math.random()*pool.length)]}}
 function giantAI(e,dt,dx,dz,d){const f=e.f;
  e.kneelK+=((e.kneelT>0?1:0)-e.kneelK)*Math.min(1,dt*5);
@@ -1906,9 +1906,36 @@ function giantAI(e,dt,dx,dz,d){const f=e.f;
  let mv=0;const spd=e.spd*(e.rage?1.25:1)*(e.slowT>0?0.6:1);
  if(d>e.reach){e.x+=dx/d*spd*dt;e.z+=dz/d*spd*dt;mv=1;e.swT=(e.swT||0)-dt;if(e.swT<=0){e.swT=0.25;hitProps(e.x+Math.sin(e.face)*1.5,e.z+Math.cos(e.face)*1.5,e.rad,9999,e.x,e.z)}}
  f.armR.rotation.x=lerp(f.armR.rotation.x,-0.3,Math.min(1,dt*3));
- e.cd-=dt;if(e.cd<=0){e.act=giantPick(e,d);sfx.warn();if(e.rage&&e.act.name!=='summon'){const L=e.pats.filter(n=>n!==e.act.name&&GSEC[n]);if(L.length)GSEC[L[Math.floor(Math.random()*L.length)]](e)}}
+ e.cd-=dt;if(e.cd<=0){e.act=giantPick(e,d);sfx.warn();if(e.rage&&!['summon','gunrim','heupseong'].includes(e.act.name)){const L=e.pats.filter(n=>n!==e.act.name&&GSEC[n]);if(L.length)GSEC[L[Math.floor(Math.random()*L.length)]](e)}}
  return mv}
+const VTX_MAT=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{t:{value:0},op:{value:0}},
+ vertexShader:'varying vec2 vU;void main(){vU=uv*2.0-1.0;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+ fragmentShader:'uniform float t;uniform float op;varying vec2 vU;void main(){float r=length(vU),a=atan(vU.y,vU.x),l=log(r+0.03);float s=pow(0.5+0.5*sin(a*4.0+l*7.0+t*7.0),3.0)*0.75+pow(0.5+0.5*sin(a*7.0+l*11.0+t*11.0),6.0)*0.5;gl_FragColor=vec4(mix(vec3(0.06,0.02,0.05),vec3(0.42,0.16,0.66),clamp(s,0.0,1.0)),clamp((0.16+0.55*s)*(1.0-smoothstep(0.4,1.0,r))*op,0.0,0.75));}'});
 const GPAT={
+ gunrim(e,a,dt,dx,dz,d){if(!a.i){a.i=1;a.n=0;a.leg=1;a.s=-1;a.nw=1;popText(e.x,e.sc*2.4,e.z,'천마군림보','hurt');sfx.charge();if(!e.tipG){e.tipG=1;toast('천마군림보','땅을 울리는 세 걸음 · 충격파가 올 때마다 점프!')}}
+  if(a.nw){a.nw=0;a.t=0;a.s=-a.s;a.dur=(e.rage?0.92:0.95)+(a.n?0:0.2);const an=Math.atan2(dx,dz),l=clamp(d-6,0,5);a.an=an;a.sx=e.x;a.sz=e.z;a.tx=e.x+Math.sin(an)*l;a.tz=e.z+Math.cos(an)*l;
+   const q=Math.hypot(a.tx,a.tz);if(q>ARENA-6){a.tx*=(ARENA-6)/q;a.tz*=(ARENA-6)/q}
+   addZone('circle',{x:a.tx,z:a.tz,r:4.2+a.n*0.8,dur:a.dur,dmg:e.dmg,kb:14,fx:'dust',shake:0.5,ground:1})}
+  a.t+=dt;const k=Math.min(1,a.t/a.dur),f=e.f,leg=a.s>0?f.legL:f.legR,ot=a.s>0?f.legR:f.legL;
+  if(a.n<3){const m=clamp((k-0.35)/0.65,0,1),mm=m*m*(3-2*m);e.kx=e.kz=0;e.x=lerp(a.sx,a.tx,mm);e.z=lerp(a.sz,a.tz,mm);e.face=turnTo(e.face,a.an,3*dt);e.glowWind=true;
+   leg.rotation.x=k<0.75?lerp(0,-1.25,k/0.75):lerp(-1.25,0,(k-0.75)/0.25);ot.rotation.x=lerp(ot.rotation.x,0.12,Math.min(1,dt*6));
+   f.up.rotation.x=k<0.75?lerp(f.up.rotation.x,-0.14,Math.min(1,dt*6)):lerp(-0.14,0.2,(k-0.75)/0.25);f.armR.rotation.x=lerp(f.armR.rotation.x,-0.5,Math.min(1,dt*5));f.armL.rotation.x=lerp(f.armL.rotation.x,-0.5,Math.min(1,dt*5));
+   if(k>=1){const n=a.n++;addRing(a.tx,a.tz,Math.round(e.dmg*0.55),10+n*2,18+n*8);quake(0.55+n*0.2);sfx.boom();addMark(a.tx,a.tz,3.4+n*0.8,4,false,INK);
+    addFx(ringGeo,0xff3048,a.tx,0.25,a.tz,0,0,0.5,0.3,2+n*0.7,0.95);burst(a.tx,0.5,a.tz,18+n*6,'dust',9+n*2);popText(a.tx,3.4,a.tz,['일보','이보','삼보'][n],'hurt');hitProps(a.tx,a.tz,3.6+n,9999,a.tx,a.tz);
+    if(a.n<3)a.nw=1;else{a.t=0;e.glowWind=false}}
+   return false}
+  f.up.rotation.x=lerp(f.up.rotation.x,0,Math.min(1,dt*4));return a.t>=0.7},
+ heupseong(e,a,dt,dx,dz,d){if(!a.i){a.i=1;a.t=0;a.pt=0;a.st=0.45;a.dur=e.rage?2.1:2.3;popText(e.x,e.sc*2.4,e.z,'흡성대법','hurt');sfx.charge();if(!e.tipH){e.tipH=1;toast('흡성대법','빨려 들어간다! 반대로 달리고 터지는 순간 회피!')}
+   a.z=addZone('circle',{x:e.x,z:e.z,r:10,dur:a.dur,dmg:Math.round(e.dmg*1.2),kb:20,fx:'dark',shake:0.9});a.v=new THREE.Mesh(discGeo,VTX_MAT);a.v.scale.set(24,1,24);a.v.position.y=0.06;a.v.renderOrder=1;a.z.g.add(a.v)}
+  a.t+=dt;const f=e.f,k=a.t/a.dur;e.kx=e.kz=0;
+  if(k<1){const w=clamp(a.t/0.4,0,1);e.glowWind=true;e.face=turnTo(e.face,Math.atan2(dx,dz),2.5*dt);VTX_MAT.uniforms.t.value=S.time;VTX_MAT.uniforms.op.value=w;
+   f.armL.rotation.x=lerp(f.armL.rotation.x,-1.6,Math.min(1,dt*6));f.armR.rotation.x=lerp(f.armR.rotation.x,k>0.7?-2.9:-1.6,Math.min(1,dt*6));f.up.rotation.x=lerp(f.up.rotation.x,-0.12,Math.min(1,dt*4));
+   if(d>4&&d<34&&P.dodgeT<=0&&!S.lock&&!P.fall){const v=(e.rage?4.6:4)*w;P.x-=dx/d*v*dt;P.z-=dz/d*v*dt;solid(P,0.5)}
+   a.pt-=dt;if(a.pt<=0){a.pt=0.05;for(let i=0;i<2&&parts.length<200;i++){const an=Math.random()*TAU,r=rnd(9,20),sp=rnd(14,22),m=new THREE.Mesh(pGeo,Math.random()<0.5?PM.dark:PM.dust);m.position.set(e.x+Math.cos(an)*r,rnd(0.2,2.5),e.z+Math.sin(an)*r);scene.add(m);parts.push({m,vx:-Math.cos(an+0.45)*sp,vy:rnd(0.5,3),vz:-Math.sin(an+0.45)*sp,life:r/sp,max:r/sp,g:0})}}
+   a.st-=dt;if(a.st<=0){a.st=0.45;sfx.dark();addFx(ringGeo,0xc2203a,e.x,0.35,e.z,0,0,0.5,5,0.6,0.55)}
+   return false}
+  if(!a.hit){a.hit=1;e.glowWind=false;quake(1);sfx.boom();addFx(ringGeo,0xff3048,e.x,0.4,e.z,0,0,0.55,0.4,3.2,1);addFx(ringGeo,0x9a2bff,e.x,1.6,e.z,0,0,0.45,0.4,2.6,0.8);burst(e.x,2,e.z,40,'dark',14);addMark(e.x,e.z,7,4,false,INK);hitProps(e.x,e.z,8,9999,e.x,e.z)}
+  f.armL.rotation.x=lerp(f.armL.rotation.x,-0.2,Math.min(1,dt*9));f.armR.rotation.x=lerp(f.armR.rotation.x,-0.2,Math.min(1,dt*9));f.up.rotation.x=lerp(f.up.rotation.x,0,Math.min(1,dt*6));return a.t>=a.dur+0.7},
  stomp(e,a,dt){if(!a.i){a.i=1;a.t=0;a.leg=1;a.s=Math.random()<0.5?1:-1;a.tx=lerp(e.x,P.x,0.75);a.tz=lerp(e.z,P.z,0.75);a.dur=e.rage?0.75:0.95;
    addZone('circle',{x:a.tx,z:a.tz,r:6.5,dur:a.dur,dmg:e.dmg,kb:14,fx:'dust',shake:0.7,ground:1})}
   a.t+=dt;const k=a.t/a.dur,leg=a.s>0?e.f.legL:e.f.legR;e.glowWind=k<1;leg.rotation.x=k<0.8?lerp(0,-1.1,k/0.8):lerp(-1.1,0,Math.min(1,(k-0.8)/0.2));
@@ -2083,6 +2110,7 @@ function addZone(type,o){const g=new THREE.Group(),circ=type==='circle';
  g.position.set(o.x,0.06+(zones.length%8)*0.004,o.z);
  if(circ){edge.scale.setScalar(o.r);fill.scale.setScalar(0.001)}else{g.rotation.y=Math.atan2(o.dx,o.dz);edge.scale.set(o.w,1,o.len);fill.scale.set(o.w,1,0.001);fill.position.y=0.005}
  scene.add(g);const z=Object.assign({type,t:0,g,fill,edge},o);if(o.drop){const dm=new THREE.Mesh(dropGeo,DROP_MAT[o.drop]||DROP_MAT.rock);dm.scale.setScalar((o.r||2)*0.5);dm.position.y=26;g.add(dm);z.dropM=dm}zones.push(z);return z}
+function dropZone(z){const i=zones.indexOf(z);if(i<0)return;zones.splice(i,1);scene.remove(z.g);z.fill.material.dispose();z.edge.material.dispose()}
 function updateZones(dt){let warn=false;for(let i=zones.length-1;i>=0;i--){const z=zones[i];if(!z)continue;z.t+=dt;const k=Math.min(1,z.t/z.dur);
  if(z.type==='circle')z.fill.scale.setScalar(Math.max(0.001,z.r*k));else z.fill.scale.set(z.w,1,Math.max(0.001,z.len*k));
  z.fill.material.opacity=0.2+0.28*k;z.edge.material.opacity=(z.type==='circle'?0.72:0.14)+0.25*Math.abs(Math.sin(S.time*10));if(!warn)warn=inZone(z);

@@ -69,7 +69,7 @@ let ids = 0;
 class Conn {
   constructor(sock) {
     this.sock = sock; this.buf = Buffer.alloc(0); this.frag = null; this.alive = true; this.dead = false;
-    this.id = ++ids; this.name = '무명검객'; this.sect = 'hwasan'; this.room = null; this.tokens = 400; this.tt = Date.now();
+    this.id = ++ids; this.name = '무명검객'; this.sect = 'hwasan'; this.room = null; this.lobby = null; this.slot = 0; this.team = 0; this.tokens = 400; this.tt = Date.now();
     sock.on('data', d => this.feed(d)); sock.on('close', () => this.gone()); sock.on('error', () => this.gone());
     conns.add(this);
   }
@@ -114,7 +114,7 @@ class Conn {
     if (!this.sock.destroyed) { const b = Buffer.alloc(2); b.writeUInt16BE(code || 1000, 0); this.frame(0x8, b); try { this.sock.end(); } catch (e) {} setTimeout(() => this.sock.destroy(), 1000).unref(); }
     this.gone();
   }
-  gone() { if (this.dead) return; this.dead = true; conns.delete(this); leave(this, true); }
+  gone() { if (this.dead) return; this.dead = true; conns.delete(this); leave(this, true); lobLeave(this); }
   onText(text) {
     const now = Date.now(); this.tokens = Math.min(400, this.tokens + (now - this.tt) * 0.25); this.tt = now;   // 초당 250개까지
     if (this.tokens < 1) return; this.tokens--;
@@ -136,11 +136,11 @@ server.on('upgrade', (req, socket, head) => {
 setInterval(() => { for (const c of conns) { if (!c.alive) { c.sock.destroy(); c.gone(); continue; } c.alive = false; c.frame(0x9, Buffer.alloc(0)); } }, 25000).unref();
 
 /* ---------- 방과 매칭 ---------- */
-const rooms = new Map();
+const rooms = new Map(), lobbies = new Map();
 let queue = null;
 const clean = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 8);
 function newRoom() {
-  let code; do { code = Array.from({ length: 4 }, () => CODE_CH[crypto.randomInt(CODE_CH.length)]).join(''); } while (rooms.has(code));
+  let code; do { code = Array.from({ length: 4 }, () => CODE_CH[crypto.randomInt(CODE_CH.length)]).join(''); } while (rooms.has(code) || lobbies.has(code));
   const r = { code, players: [], score: [0, 0], round: 0, phase: 'idle', hp: [1, 1], want: [false, false], timers: [] };
   rooms.set(code, r); return r;
 }
@@ -184,23 +184,119 @@ function leave(c, disconnected) {
   }
   r.players = [];
 }
+/* ---------- 여러 명 방: 같이 보스 깨기(co) · 2대2 비무(tm) ---------- */
+// 서버는 방 관리와 전달만 한다. co는 방장 컴퓨터가 적을 움직이고, tm은 서버가 라운드를 센다
+const LMAX = 4;
+function lobAll(l, o, except) { const t = JSON.stringify(o); for (const p of l.players) if (p !== except) p.sendRaw(t); }
+function lobInfo(l) { return l.players.map(q => ({ i: q.slot, name: q.name, sect: q.sect, tm: q.team })); }
+function lobState(l) { const ps = lobInfo(l); for (const p of l.players) p.send({ t: 'lob', code: l.code, mode: l.mode, me: p.slot, host: l.host.slot, players: ps, diff: l.diff }); }
+function newLobby(mode, c) {
+  let code; do { code = Array.from({ length: 4 }, () => CODE_CH[crypto.randomInt(CODE_CH.length)]).join(''); } while (rooms.has(code) || lobbies.has(code));
+  const l = { code, mode, players: [], host: c, started: false, diff: 'normal', phase: 'idle', round: 0, score: [0, 0], hp: {}, dead: {}, timers: [] };
+  lobbies.set(code, l); return l;
+}
+function lobJoin(l, c) {
+  const used = new Set(l.players.map(p => p.slot)); let i = 0; while (used.has(i)) i++;
+  c.slot = i; c.team = l.players.filter(p => p.team === 0).length <= l.players.filter(p => p.team === 1).length ? 0 : 1;
+  l.players.push(c); c.lobby = l; lobState(l);
+}
+function lobLeave(c) {
+  const l = c.lobby; if (!l) return;
+  c.lobby = null; l.players = l.players.filter(p => p !== c);
+  if (!l.players.length) { clearT(l); lobbies.delete(l.code); return; }
+  if (l.started && l.mode === 'co' && l.host === c) { lobAll(l, { t: 'lend', why: 'host' }); l.started = false; }
+  if (l.host === c) l.host = l.players[0];
+  if (l.started) {
+    lobAll(l, { t: 'lgone', i: c.slot, name: c.name });
+    if (l.mode === 'tm') {
+      const left = [0, 1].map(k => l.players.filter(p => p.team === k).length);
+      if (!left[0] || !left[1]) { clearT(l); l.started = false; l.phase = 'over'; lobAll(l, { t: 'tmend', w: left[0] ? 0 : 1, sc: l.score, left: 1 }); }
+      else { l.dead[c.slot] = 1; tmCheck(l, 'ko'); }
+    }
+  }
+  lobState(l);
+}
+function tmRound(l) {
+  clearT(l); l.round++; l.phase = 'count'; l.dead = {}; l.hp = {};
+  lobAll(l, { t: 'tround', n: l.round, map: MAPS[(l.round - 1) % MAPS.length] });
+  later(l, COUNT_MS, () => { l.phase = 'fight'; lobAll(l, { t: 'tgo' }); later(l, ROUND_MS, () => {
+    if (l.phase !== 'fight') return;
+    const sum = k => { const q = l.players.filter(p => p.team === k); return q.reduce((a, p) => a + (l.dead[p.slot] ? 0 : (l.hp[p.slot] === undefined ? 1 : l.hp[p.slot])), 0) / Math.max(1, q.length); }, a = sum(0), b = sum(1);
+    tmEnd(l, Math.abs(a - b) < 0.005 ? -1 : (a > b ? 0 : 1), 'time');
+  }); });
+}
+function tmCheck(l, why) {
+  if (l.phase !== 'fight') return;
+  const alive = [0, 1].map(k => l.players.filter(p => p.team === k && !l.dead[p.slot]).length);
+  if (!alive[0] || !alive[1]) tmEnd(l, alive[0] ? 0 : (alive[1] ? 1 : -1), why);
+}
+function tmEnd(l, w, why) {
+  clearT(l); l.phase = 'end'; if (w >= 0) l.score[w]++;
+  lobAll(l, { t: 'trend', w, sc: l.score, why });
+  const done = l.score[0] >= 3 || l.score[1] >= 3 || l.round >= 9;
+  later(l, END_MS, () => {
+    if (!done) return tmRound(l);
+    l.phase = 'over'; l.started = false;
+    lobAll(l, { t: 'tmend', w: l.score[0] === l.score[1] ? -1 : (l.score[0] > l.score[1] ? 0 : 1), sc: l.score }); lobState(l);
+  });
+}
+function lobHandle(c, m, raw) {
+  const l = c.lobby;
+  switch (m.t) {
+    case 'lmake': { leave(c); lobLeave(c); lobJoin(newLobby(m.mode === 'tm' ? 'tm' : 'co', c), c); return true; }
+    case 'ljoin': {
+      const code = clean(m.code).toUpperCase(), q = lobbies.get(code);
+      if (!q) { c.send({ t: 'err', msg: rooms.has(code) ? '그 코드는 1대1 비무 방이에요' : '그 코드의 방이 없어요' }); return true; }
+      if (q === l) return true;
+      if (q.started) { c.send({ t: 'err', msg: '이미 시작한 방이에요. 끝나면 들어갈 수 있어요' }); return true; }
+      if (q.players.length >= LMAX) { c.send({ t: 'err', msg: '방이 꽉 찼어요 (최대 4명)' }); return true; }
+      leave(c); lobLeave(c); lobJoin(q, c); return true;
+    }
+    case 'lleave': lobLeave(c); return true;
+    case 'lteam': {
+      if (!l || l.started || l.mode !== 'tm') return true;
+      c.team = 1 - c.team; lobState(l); return true;
+    }
+    case 'ldiff': if (l && l.host === c && !l.started) { l.diff = m.d === 'hard' ? 'hard' : 'normal'; lobState(l); } return true;
+    case 'lover': if (l && l.host === c && l.mode === 'co') { l.started = false; lobState(l); } return true;
+    case 'lstart': {
+      if (!l || l.host !== c || (l.started && l.mode === 'tm')) return true;
+      if (l.players.length < 2) { c.send({ t: 'err', msg: '친구가 한 명 이상 들어와야 시작할 수 있어요' }); return true; }
+      if (l.mode === 'tm' && [0, 1].some(k => { const n = l.players.filter(p => p.team === k).length; return n < 1 || n > 2; })) { c.send({ t: 'err', msg: '두 팀에 1~2명씩 있어야 해요' }); return true; }
+      l.started = true; l.run = (l.run || 0) + 1; const ps = lobInfo(l);
+      for (const p of l.players) p.send({ t: 'lgo', run: l.run, mode: l.mode, me: p.slot, host: l.host.slot, players: ps, diff: l.diff });
+      if (l.mode === 'tm') { l.score = [0, 0]; l.round = 0; l.phase = 'start'; clearT(l); later(l, 900, () => tmRound(l)); }
+      return true;
+    }
+    case 'tdead': if (l && l.mode === 'tm' && l.phase === 'fight') { l.dead[c.slot] = 1; tmCheck(l, m.why === 'ring' ? 'ring' : 'ko'); } return true;
+    case 'g': {                                   // 전달: 보낸 사람 번호를 붙여서 나머지에게 (to가 있으면 그 사람에게만)
+      if (!l || !l.started || raw.length > 9000 || raw[0] !== '{') return true;
+      if (l.mode === 'tm' && m.q === 's' && m.mh > 0 && isFinite(m.hp)) l.hp[c.slot] = Math.max(0, Math.min(1, m.hp / m.mh));
+      const t = '{"src":' + c.slot + ',' + raw.slice(1);
+      for (const p of l.players) if (p !== c && (m.to === undefined || p.slot === m.to)) p.sendRaw(t);
+      return true;
+    }
+  }
+  return false;
+}
 function handle(c, m, raw) {
+  if (lobHandle(c, m, raw)) return;
   const r = c.room, idx = r ? r.players.indexOf(c) : -1, other = r && idx >= 0 ? r.players[1 - idx] : null;
   switch (m.t) {
     case 'hello':
-      c.name = clean(m.name) || '무명검객'; if (SECTS.has(m.sect)) c.sect = m.sect; break;
+      c.name = clean(m.name) || '무명검객'; if (SECTS.has(m.sect)) c.sect = m.sect; if (c.lobby && !c.lobby.started) lobState(c.lobby); break;
     case 'quick':
-      leave(c);
+      leave(c); lobLeave(c);
       if (queue && queue !== c && !queue.dead) { const a = queue; queue = null; const nr = newRoom(); nr.players = [a, c]; a.room = c.room = nr; startMatch(nr); }
       else { queue = c; c.send({ t: 'wait' }); }
       break;
     case 'create': {
-      leave(c); const nr = newRoom(); nr.players = [c]; c.room = nr; c.send({ t: 'room', code: nr.code }); break;
+      leave(c); lobLeave(c); const nr = newRoom(); nr.players = [c]; c.room = nr; c.send({ t: 'room', code: nr.code }); break;
     }
     case 'join': {
       const code = clean(m.code).toUpperCase(), jr = rooms.get(code);
       if (!jr || jr.players.length !== 1 || jr.players[0] === c) { c.send({ t: 'err', msg: '그 코드의 방이 없거나 이미 꽉 찼어요' }); break; }
-      leave(c); jr.players.push(c); c.room = jr; startMatch(jr); break;
+      leave(c); lobLeave(c); jr.players.push(c); c.room = jr; startMatch(jr); break;
     }
     case 'cancel': case 'leave':
       leave(c); break;

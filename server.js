@@ -7,7 +7,7 @@ const COUNT_MS = +process.env.COUNT_MS || 3000;   // 라운드 시작 카운트�
 const ROUND_MS = +process.env.ROUND_MS || 90000;  // 라운드 제한 시간
 const END_MS = +process.env.END_MS || 3200;       // 라운드 사이 쉬는 시간
 const MAPS = ['stage', 'peak', 'bamboo'];
-const SECTS = new Set(['hwasan', 'sorim', 'mudang', 'paeng', 'namgung']);
+const SECTS = new Set(['hwasan', 'sorim', 'mudang', 'paeng', 'namgung', 'dangga']);
 const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 /* ---------- 게임 파일 ---------- */

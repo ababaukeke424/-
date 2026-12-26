@@ -175,12 +175,9 @@ body.duel .ostat{display:block}
 .ngp.hide{display:none}
 #bgW{position:absolute;right:2px;bottom:258px;display:flex;gap:4px;pointer-events:none}
 #bgW.hide{display:none}
-#bgW span{position:relative;width:46px;padding:3px 0 4px;border-radius:7px;border:1.5px solid rgba(255,255,255,.16);background:rgba(14,18,26,.72);text-align:center;opacity:.62;overflow:hidden}
+#bgW span{position:relative;width:46px;padding:4px 0;border-radius:7px;border:1.5px solid rgba(255,255,255,.16);background:rgba(14,18,26,.72);text-align:center;opacity:.62;overflow:hidden}
 #bgW b{display:block;font:800 11px/1.2 "Nanum Myeongjo",serif;color:var(--ink);white-space:nowrap}
-#bgW i{display:block;height:4px;margin:3px 5px 0;border-radius:2px;background:linear-gradient(90deg,#9fe6ff var(--v,100%),rgba(255,255,255,.14) var(--v,100%))}
 #bgW span.on{opacity:1;border-color:#bfeeff;box-shadow:0 0 9px rgba(143,220,255,.5)}
-#bgW span.br b{color:#ff9d8a}
-#bgW span.br i{background:linear-gradient(90deg,#ff9d8a var(--v,0%),rgba(255,255,255,.14) var(--v,0%))}
 #bgW span.full b{color:#8fdcff}
 @media (max-height:384px){#bgW{right:262px;bottom:2px}}
 #joy{position:fixed;z-index:3;left:28px;bottom:36px;width:118px;height:118px;border-radius:50%;border:2px solid rgba(246,236,217,.35);background:rgba(20,14,18,.25);pointer-events:none;opacity:.5}
@@ -197,7 +194,7 @@ body.duel .ostat{display:block}
   <button class="b" id="bS1" type="button"><i class="cd" id="s1D"></i><span class="key">Shift</span><b id="s1N">낙화일섬</b><small id="s1C">내공 15</small></button>
   <button class="b" id="bS2" type="button"><i class="cd" id="s2D"></i><span class="key">E</span><b id="s2N">매화난무</b><small id="s2C">내공 25</small><span class="ngp hide" id="ngP"><i></i><i></i><i></i><i></i><i></i></span></button>
   <button class="b" id="bS3" type="button"><i class="cd" id="s3D"></i><span class="key">R</span><b id="s3N">매화검강</b><small id="s3C">내공 25</small></button>
-  <div id="bgW" class="hide"><span><b>주먹</b><i></i></span><span><b>칼</b><i></i></span><span><b>던지기</b><i></i></span></div>
+  <div id="bgW" class="hide"><span><b>주먹</b></span><span><b>칼</b></span><span><b>던지기</b></span></div>
   <button class="b" id="bUlt" type="button"><i class="cd" id="uD"></i><span class="key">Q</span><b id="uN">만개</b><small id="uC">필살 0%</small></button>
 </div>
 
@@ -356,7 +353,7 @@ details.keys summary{cursor:pointer;color:var(--gold);font-weight:700;min-height
       <button class="sect" type="button" data-s="binggung" style="--c:#c4f1ff">
         <b>북해빙궁</b><em>얼음 · 주먹, 칼, 던지기를 바꿔 들며 싸운다 · 무기를 바꾸면 기술도 통째로 바뀐다 · 어려운 문파</em>
         <span class="st"><span>체력</span><i style="--v:.68"></i><span>공격</span><i style="--v:.84"></i><span>속도</span><i style="--v:.82"></i></span>
-        <span class="sk c"><b>무기 바꾸기</b>R을 누를 때마다 주먹, 칼, 던지기 차례로 바뀐다. 바꾸고 1초 안에 때리면 그 한 대가 세진다. 무기마다 얼음 양이 있어서 다 쓰면 깨지고, 5초 뒤에 다시 언다</span>
+        <span class="sk c"><b>무기 바꾸기</b>R을 누를 때마다 주먹, 칼, 던지기 차례로 바뀐다. 한 번 바꾸면 3초 동안은 다시 못 바꾼다. 바꾸고 1초 안에 때리면 그 한 대가 세진다</span>
         <span class="sk c"><b>냉기</b>한 무기로는 두 칸까지만 쌓인다. 다섯 칸이 차면 얼어붙으니 세 무기를 다 맞혀야 한다. 언 적을 때리면 얼음이 깨지며 크게 다친다</span>
         <span class="sk"><b>주먹</b>빙갑: 몸에 얼음 세 겹을 둘러 피해를 반으로 줄인다. 다시 누르면 터뜨려 밀쳐 낸다 · 빙백신장: 두 손바닥으로 냉기를 뿜는다</span>
         <span class="sk"><b>칼</b>빙보: 얼음길을 깔며 미끄러져 벤다 · 빙벽: 칼을 꽂아 얼음벽을 세우고, 다시 누르면 조각이 날아간다</span>
@@ -2687,8 +2684,9 @@ const SBOSS=(()=>{
 
 
 /* ---------- data ---------- */
-// 북해빙궁의 무기 셋. am 은 얼음 양(평타 1, 기술 2), s1·s2 는 그 무기를 들었을 때의 기술
-const BGK={F:{n:'주먹',am:10,s1:{name:'빙갑',cost:20,cd:12},s2:{name:'빙백신장',cost:20,cd:9}},B:{n:'칼',am:8,s1:{name:'빙보',cost:15,cd:6},s2:{name:'빙벽',cost:25,cd:12}},I:{n:'던지기',am:6,s1:{name:'빙창',cost:20,cd:9},s2:{name:'회선빙',cost:15,cd:7}}};
+// 북해빙궁의 무기 셋. s1·s2 는 그 무기를 들었을 때의 기술. BGSW 는 무기를 한 번 바꾼 뒤 다시 바꿀 수 있을 때까지의 시간(초)
+const BGSW=3;
+const BGK={F:{n:'주먹',s1:{name:'빙갑',cost:20,cd:12},s2:{name:'빙백신장',cost:20,cd:9}},B:{n:'칼',s1:{name:'빙보',cost:15,cd:6},s2:{name:'빙벽',cost:25,cd:12}},I:{n:'던지기',s1:{name:'빙창',cost:20,cd:9},s2:{name:'회선빙',cost:15,cd:7}}};
 const SECTS={
  hwasan:{name:'화산',col:0xf59ac0,pk:'pink',hp:115,spd:7.6,look:{robe:0x26262e,sash:0xe86a8a,pants:0x15151a,hat:'none',blade:'blade',glow:0xff6fa0,sword:'maehwa'},
   base:15,range:2.7,dur:0.22,combo:['R','L','T','O'],s1:{name:'낙화일섬',cost:15,cd:5},s2:{name:'매화난무',cost:25,cd:10},s3:{name:'매화검강',cost:25,cd:7},u:'만개'},
@@ -2703,7 +2701,7 @@ const SECTS={
  dangga:{name:'당가',col:0x9fe05a,pk:'poison',hp:110,spd:7.4,look:{robe:0x17382b,sash:0x8a4fd0,pants:0x14171a,hat:'none',veil:0x3f2466,trim:0x5f9a3c,blade:'none',knives:true},
   base:14,range:2.2,dur:0.25,combo:['DR','DL','DF'],s1:{name:'암영보',cost:15,cd:6},s2:{name:'독무',cost:25,cd:10},s3:{name:'철질려',cost:20,cd:8},u:'만천화우'},
  binggung:{name:'빙궁',col:0xc4f1ff,pk:'ice',hp:125,spd:7.1,look:{robe:0x7accf6,sash:0xffffff,pants:0xf0f5f9,hat:'crown',crown:0x8fdcff,hair:0xffffff,puff:0xffffff,trim:0xf4f9fd,legw:0x9ccbe4,shoe:0x3d6f92,sleeve:true,blade:'none',ice:true,st:'binggung'},
-  base:17,range:2.4,dur:0.28,combo:['B1','B2','B3'],s1:BGK.F.s1,s2:BGK.F.s2,s3:{name:'무기 바꾸기',cost:0,cd:0.4},u:'빙하천하'}
+  base:17,range:2.4,dur:0.28,combo:['B1','B2','B3'],s1:BGK.F.s1,s2:BGK.F.s2,s3:{name:'무기 바꾸기',cost:0,cd:BGSW},u:'빙하천하'}
 };
 const SECT_IDS=Object.keys(SECTS);
 const SW={F1:{arc:0.95,mult:0.7,kb:0.35,d:0.27},F2:{arc:0.95,mult:0.7,kb:0.35,d:0.27},F3:{arc:1.05,mult:1.15,kb:1.3,d:0.38},B1:{arc:1.45,mult:0.88,kb:0.7,d:0.36},B2:{arc:1.45,mult:0.88,kb:0.7,d:0.36},B3:{arc:1.1,mult:1.4,kb:1.6,d:0.46},I1:{mult:0.42,kb:0.3,d:0.31},I2:{mult:0.42,kb:0.3,d:0.31},FE:{arc:1.0,mult:2.2,kb:1.2,d:0.32},BE:{arc:2.4,mult:2.2,kb:1.0,d:0.42},IE:{mult:0.72,kb:0.4,d:0.36},Q1:{arc:1.1,rx:0.2,mult:0.66,kb:0.25},Q2:{arc:1.1,rx:0.2,mult:0.66,kb:0.25},Q3:{arc:0.7,rx:0.9,mult:0.7,kb:0.3},Q4:{arc:1.6,rx:0.5,mult:1.1,kb:1.2},HF:{arc:0.55,rx:1.1,mult:1.45,kb:1.1},HB:{arc:1.15,rx:0.2,mult:1.05,kb:1.4},HD:{arc:1.7,rx:0.4,mult:1.4,kb:0.9},R:{arc:1.25,rx:0,mult:1,kb:1},L:{arc:1.25,rx:0,mult:1,kb:1},T:{arc:0.5,rx:0.8,mult:1.15,kb:0.8},O:{arc:0.95,rx:0.3,mult:1.6,kb:1.8},S:{arc:7,rx:0.5,mult:1.4,kb:1.6},PL:{arc:0.85,rx:0,mult:1,kb:0.9},PR:{arc:0.85,rx:0,mult:1,kb:0.9},PP:{arc:1.0,rx:0.35,mult:1.7,kb:2},H1:{arc:1.7,rx:0.4,mult:1,kb:1.5},H2:{arc:1.7,rx:0.4,mult:1.05,kb:1.5},HS:{arc:Math.PI,rx:1.3,mult:1.8,kb:2.2},NS:{arc:1.9,rx:0.5,mult:1.45,kb:1.7}};
@@ -3210,7 +3208,7 @@ function useSkill(k){
  if(S.qi<sk.cost){popText(P.x,PY()+2.6,P.z,'내공 부족','info');return}
  S.qi-=sk.cost;P.cd[k]=sk.cd*RANK().cd;P.atkT=0;
  if(cmb&&COMBO[cmb]){comboPop();COMBO[cmb]()}else{if(cmb)comboPop();SKILLS[sectId][k]()}
- if(sectId==='binggung')bgUse(2);skFx(k)}
+ skFx(k)}
 const COMBO={
  hwRing(){if(P.cast)endCast();startCast('s3cast',0.32);const R=RS(),x=P.x,z=P.z;aoe(x,z,5.2*R,SECT.base*2.6,12,{});
   addFx(ringGeo,0xffb6cf,x,1.2,z,0,0,0.45,0.2*R,1.4*R,0.95);addFx(ringGeo,0xfff0f6,x,0.5,z,0,0,0.55,0.15*R,1.25*R,0.8);
@@ -3842,13 +3840,12 @@ function showMap(id){bmReset();WORLD.visible=!id;for(const k in DMAPS)DMAPS[k].g
  setFog(22,92);const M=DMAPS[id]||(DMAPS[id]=MAPB[id]());M.g.visible=true;for(const o of M.obs)obstacles.push(o);ARENA=M.arena;DUEL.ring=M.ring||0;DUEL.map=id;setHills(M.hills)}
 /* AI duelist */
 const DKIT={hwasan:{pref:2.5,sk:['wave','dash','flurry','fan']},sorim:{pref:1.9,sk:['roar','armor','leap','fist']},mudang:{pref:2.7,sk:['stance','vortex','spin','disc']},paeng:{pref:2.9,wm:1.25,sk:['wave','pcharge','proar','crack']},namgung:{pref:2.8,wm:0.9,sk:['wave','ndash','storm','nquick']},dangga:{pref:7,wm:1.1,rng:1,sk:['dkn','dmist','dback','dtrap']}};
-/* 북해빙궁 AI: 거리를 보고 무기를 바꾼다. 얼음이 떨어지면 부서지고, 한 무기만 오래 들지 않는다 */
+/* 북해빙궁 AI: 거리를 보고 무기를 바꾼다. 사람과 똑같이 BGSW 초에 한 번만 바꿀 수 있다 */
 const BGDK={F:{pref:1.9,sk:['barm','bpalm','bburst']},B:{pref:2.8,sk:['bslide','bwall']},I:{pref:6.2,rng:2,wm:1.05,sk:['bspear','bring']}},BGCB={F:['binggungF1','binggungF2','binggungF3'],B:['binggungB1','binggungB2','binggungB3'],I:['binggungI1','binggungI2','binggungI1']},bgCb=(e,i)=>BGCB[e.iw||'B'][i%3];
-function bgBrain(e,dt,d){const hard=S.diff==='hard';if(e.ird!==DUEL.round){e.ird=DUEL.round;e.iw='B';e.iT=rnd(1.2,2.4);e.ia={F:10,B:8,I:6};e.ib={F:0,B:0,I:0};e.arm=0}
- for(const w of BG3)if(e.ib[w]>0){e.ib[w]-=dt;if(e.ib[w]<=0)e.ia[w]=BGK[w].am}else if(w!==e.iw)e.ia[w]=Math.min(BGK[w].am,e.ia[w]+BGK[w].am/8*dt);
- e.iT-=dt;if(e.arm>0&&(e.arT-=dt)<=0)e.arm=0;if(e.state!=='move'&&e.state!=='rec')return;const out=e.ia[e.iw]<1;if(!out&&(e.iT>0||e.arm>0&&e.iw==='F'&&d<5))return;if(out){e.ib[e.iw]=5;e.ia[e.iw]=0;iceBits(e.x,1.2,e.z,6,0.7);sfx.shatter()}
- const L=BG3.filter(w=>!(e.ib[w]>0)&&(w!==e.iw||!out));e.iT=hard?rnd(0.9,1.8):rnd(1.5,2.9);if(!L.length){e.iw='F';e.ib.F=0;e.ia.F=4;return}
- const near=d<2.7?['F','B','I']:d<5.4?['B','F','I']:['I','B','F'];let w=near.find(q=>L.includes(q));if(w===e.iw&&Math.random()<0.55){const o=L.filter(q=>q!==w);if(o.length)w=o[Math.floor(Math.random()*o.length)]}if(w!==e.iw){e.iw=w;e.combo=0;sfx.ice();for(let i=0;i<4;i++)coldMist(e.x+rnd(-0.4,0.4),rnd(0.9,1.6),e.z+rnd(-0.4,0.4),0.35)}}
+function bgBrain(e,dt,d){const hard=S.diff==='hard';if(e.ird!==DUEL.round){e.ird=DUEL.round;e.iw='B';e.iT=rnd(1.2,2.4);e.arm=0}
+
+ e.iT-=dt;if(e.arm>0&&(e.arT-=dt)<=0)e.arm=0;if(e.state!=='move'&&e.state!=='rec')return;if(e.iT>0||e.arm>0&&e.iw==='F'&&d<5)return;e.iT=BGSW+(hard?rnd(0,0.8):rnd(0.3,2));
+ const near=d<2.7?['F','B','I']:d<5.4?['B','F','I']:['I','B','F'];let w=near[0];if(w===e.iw&&Math.random()<0.55)w=near[1+Math.floor(Math.random()*2)];if(w===e.iw)e.iT=rnd(0.7,1.5);if(w!==e.iw){e.iw=w;e.combo=0;sfx.ice();for(let i=0;i<4;i++)coldMist(e.x+rnd(-0.4,0.4),rnd(0.9,1.6),e.z+rnd(-0.4,0.4),0.35)}}
 const DSKCD={wave:3.4,dash:7,flurry:9,roar:8,armor:13,leap:7,stance:7,vortex:9,spin:6,fan:6,fist:7,disc:8,pcharge:7,proar:10,crack:8,ndash:6.5,storm:7.5,nquick:9,dkn:4.5,dmist:8.5,dback:5,dtrap:9,barm:11,bburst:2.5,bspear:6,bring:7,bslide:5.5,bwall:9,bpalm:7};
 const DSKR={wave:[3.5,12],dash:[4,12],flurry:[0,3.2],roar:[0,4.6],armor:[0,7],leap:[5,12],stance:[0,4.2],vortex:[2.5,9],spin:[0,3.2],fan:[3,12],fist:[4,14],disc:[3,12],pcharge:[4,12],proar:[0,4.8],crack:[3,11],ndash:[3.5,13],storm:[2,11],nquick:[0,5],dkn:[3,14],dmist:[2,12],dback:[0,4],dtrap:[2.5,11],barm:[0,7],bburst:[0,3.1],bspear:[4,16],bring:[2.5,10],bslide:[2.5,10],bwall:[2.5,10],bpalm:[0,6.5]};
 const DSKN={wave:'검기',dash:'낙화일섬',flurry:'매화난무',roar:'사자후',armor:'금강불괴',leap:'금강도약',stance:'태극반격',vortex:'음양회선',spin:'태극검',fan:'매화검강',fist:'백보신권',disc:'태극검기',pcharge:'맹호돌진',proar:'호후',crack:'단문참',ndash:'뇌영검',storm:'축뢰검',nquick:'섬전검',dkn:'연환비도',dmist:'독무',dback:'암영보',dtrap:'철질려',barm:'빙갑',bburst:'빙갑 폭발',bspear:'빙창',bring:'회선빙',bslide:'빙보',bwall:'빙벽',bpalm:'빙백신장'};
@@ -3967,7 +3964,7 @@ function duelAI(e,dt,dx,dz,d){const bgA=e.sid==='binggung';if(bgA)bgBrain(e,dt,d
    else if(r<(hard?0.8:0.6)){e.state='aa';e.t=hard?0.1:0.14;e.glowWind=true}}}
  if(e.state==='move'){e.face=turnTo(e.face,Math.atan2(dx,dz),9*dt);
   if(e.skT<=0){e.skT=rnd(0.6,1.2);const ready=K.sk.filter(n=>(e.cds[n]||0)<=0&&d>=DSKR[n][0]&&d<=DSKR[n][1]&&(!bgA||(n==='bburst'?e.arm>0:n==='barm'?!(e.arm>0):true)));
-   if(ready.length&&Math.random()<(hard?0.7:0.5)){const n=ready[Math.floor(Math.random()*ready.length)];e.cds[n]=DSKCD[n]*(hard?0.8:1);e.act={n,t:0};e.state='skill';if(bgA)e.ia[e.iw]-=2;popText(e.x,3.1,e.z,DSKN[n],'hurt');sfx.warn()}}
+   if(ready.length&&Math.random()<(hard?0.7:0.5)){const n=ready[Math.floor(Math.random()*ready.length)];e.cds[n]=DSKCD[n]*(hard?0.8:1);e.act={n,t:0};e.state='skill';popText(e.x,3.1,e.z,DSKN[n],'hurt');sfx.warn()}}
   if(e.state==='move'&&K.rng&&e.atkCD<=0&&d<13&&d>1.6){e.state='wind';e.t=wind;e.combo=0;e.glowWind=true}
   if(e.state==='move'){let mx=0,mz=0;
    if(d>K.pref+0.4){mx=dx/d;mz=dz/d;if(Math.random()<dt*0.6)e.strafe*=-1;mx+=-dz/d*e.strafe*0.25;mz+=dx/d*e.strafe*0.25}
@@ -3980,8 +3977,8 @@ function duelAI(e,dt,dx,dz,d){const bgA=e.sid==='binggung';if(bgA)bgBrain(e,dt,d
   if(e.t<=0){e.state='strike';e.t=0.14;e.hitDone=false;e.glowWind=false;if(d>K.pref&&!K.rng){e.kx+=Math.sin(e.face)*6;e.kz+=Math.cos(e.face)*6}else if(K.rng===1&&e.combo===2&&d<6&&d>1.7){const k=Math.min(14,(d-1.4)*8);e.kx+=Math.sin(e.face)*k;e.kz+=Math.cos(e.face)*k}}}
  else if(e.state==='strike'){e.t-=dt;armT=null;f.armR.rotation.x=lerp(-0.7,-2.8,Math.max(0,e.t)/0.14);
   if(!e.hitDone&&e.t<0.05&&K.rng===1&&e.combo===2){e.hitDone=true;dgX(e.x,e.z,e.face,0,true);sfx.swish();if(d<3.4&&Math.abs(wrapA(Math.atan2(dx,dz)-e.face))<1.15){if(P.y>1.1)jumpDodge();else hurtPlayer(Math.round(e.dmg*1.5),dx/d,dz/d,{src:e,block:1,kb:8})}}
-  else if(!e.hitDone&&e.t<0.08&&K.rng&&(K.rng===2||e.combo!==2)){if(bgA)e.ia[e.iw]--;e.hitDone=true;const q=d/22*(hard?0.8:0.5),b=Math.atan2(dx+(P.moveAmt>0.2?P.inX*SECT.spd*0.8*q:0),dz+(P.moveAmt>0.2?P.inZ*SECT.spd*0.8*q:0));aiDart(e,b,bgA?0.6:0.9,bgA?0.7:0);sfx.throw()}
-  else if(!e.hitDone&&e.t<0.08){e.hitDone=true;if(bgA)e.ia[e.iw]--;else addFx(arcGeo,0xff6a4a,e.x,1.2,e.z,e.face,e.combo%2?0.3:-0.3,0.2,0.9,1.15,0.8);if(e.sid==='paeng')boong(SECTS.paeng.combo[(e.combo|0)%3],0.55);else sfx.swish();
+  else if(!e.hitDone&&e.t<0.08&&K.rng&&(K.rng===2||e.combo!==2)){e.hitDone=true;const q=d/22*(hard?0.8:0.5),b=Math.atan2(dx+(P.moveAmt>0.2?P.inX*SECT.spd*0.8*q:0),dz+(P.moveAmt>0.2?P.inZ*SECT.spd*0.8*q:0));aiDart(e,b,bgA?0.6:0.9,bgA?0.7:0);sfx.throw()}
+  else if(!e.hitDone&&e.t<0.08){e.hitDone=true;if(!bgA)addFx(arcGeo,0xff6a4a,e.x,1.2,e.z,e.face,e.combo%2?0.3:-0.3,0.2,0.9,1.15,0.8);if(e.sid==='paeng')boong(SECTS.paeng.combo[(e.combo|0)%3],0.55);else sfx.swish();
    if(d<K.pref+1.1&&Math.abs(wrapA(Math.atan2(dx,dz)-e.face))<1.3){if(P.y>1.1)jumpDodge();else hurtPlayer(e.dmg,dx/d,dz/d,{src:e,block:1,kb:7,fz:bgA?e.iw==='F'?0.8:1:0,fw:bgA?e.iw:''})}if(BGW.length)bgHitW(e.x+Math.sin(e.face)*1.7,e.z+Math.cos(e.face)*1.7,1.5,false,1);if(bgA)bgSwFx(e.x,e.z,0,e.face,bgCb(e,e.combo|0).slice(8),true)}
   if(e.t<=0){e.combo++;if(e.combo<3&&d<K.pref+1.6&&Math.random()<0.75){e.state='wind';e.t=wind*0.75;e.glowWind=true}else{e.state='rec';e.t=hard?0.28:0.4;e.atkCD=hard?rnd(0.2,0.55):rnd(0.45,0.95)}}}
  else if(e.state==='rec'||e.state==='stagger'){e.t-=dt;armT=-0.7;e.glowWind=false;if(e.t<=0)e.state='move'}
@@ -5345,7 +5342,7 @@ function ngRemote(e,m,RK){const foe=!e.ally,c2=v=>clamp(num(v),-200,200);
 /* ================= 북해빙궁: 얼음 주먹 · 얼음 칼 · 얼음 송곳 · 냉기 · 빙보 · 빙벽 · 빙백신장 · 빙하천하 =================
    무기는 거리에 따라 저절로 바뀐다. 셋을 섞어 때리면 냉기가 두 배로 쌓인다.
    냉기(fz)는 0~5. 5가 되면 얼고(frz), 언 상대를 때리면 얼음이 깨지며 크게 아프다. 한 번 얼면 6초 동안은 다시 얼지 않는다 */
-const BGS={w:'F',am:{F:10,B:8,I:6},br:{F:0,B:0,I:0},cd:{F:[0,0],B:[0,0],I:[0,0]},emp:-9,q:-9,e:0,arm:0,armT:0,rg:null,wall:null},BGW=[],ROADS=[],BGU=[],SHL=[];
+const BGS={w:'F',cd:{F:[0,0],B:[0,0],I:[0,0]},emp:-9,q:-9,e:0,arm:0,armT:0,rg:null,wall:null},BGW=[],ROADS=[],BGU=[],SHL=[];
 const flatN=g=>{g=g.index?g.toNonIndexed():g;g.computeVertexNormals();return g};
 // 얼음 결정 한 개: 바닥이 y=0, 끝이 y=1
 const CRG=flatN(mergeG([new THREE.CylinderGeometry(0.115,0.165,0.7,6).translate(0,0.35,0),new THREE.ConeGeometry(0.115,0.3,6).translate(0,0.85,0)]));
@@ -5413,30 +5410,25 @@ function plFz(n,ff,w){if(!(n>0)||S.hp<=0||P.armorT>0)return;const c=P.cast,im=(S
 function plShat(){P.frz=0;P.stgT=0.2;S.shake=Math.max(S.shake,0.4);popText(P.x,2.9+PY(),P.z,'얼음 깨짐!','hurt')}
 
 /* ---------- 무기 셋: R로 주먹 → 칼 → 던지기 차례로 바꾼다 ----------
-   무기마다 얼음 양(am)이 있다. 평타는 1, 기술은 2를 쓰고, 다 쓰면 부서져서(br) 5초 뒤에 다시 언다. 들고 있지 않은 무기는 천천히 다시 언다.
+   무기는 마음껏 쓴다. 대신 한 번 바꾸면 BGSW 초 동안은 다시 못 바꾼다.
    냉기는 한 무기로 2칸까지만 쌓인다. 바꾼 뒤 1초 안에 때리는 첫 공격(E)은 더 세고, 그 무기의 냉기를 한 번에 채운다 */
 const BG3=['F','B','I'];
-const bgMax=w=>Math.round(BGK[w].am*(S.mode==='duel'?1:1+0.08*S.rank));
 function bgEquip(w){const s=SECTS.binggung;BGS.w=w;s.s1=BGK[w].s1;s.s2=BGK[w].s2}
 const bgCan=()=>S.state==='play'&&!S.lock&&!P.fall&&!P.down&&!(P.frz>0)&&S.hp>0,bgBusy=()=>P.cd.s3>0||!!P.cast&&P.cast.kind!=='bgslide'||P.atkT>0&&!P.hitDone;
-function bgNextW(){const i=BG3.indexOf(BGS.w);for(let k=1;k<3;k++){const w=BG3[(i+k)%3];if(!(BGS.br[w]>0))return w}return''}
-function bgSet(w,auto){const o=BGS.w;BGS.cd[o]=[P.cd.s1,P.cd.s2];bgEquip(w);P.cd.s1=BGS.cd[w][0];P.cd.s2=BGS.cd[w][1];P.atkT=0;P.atkCD=Math.min(P.atkCD,0.04);P.chain=0;P.chainT=0;BGS.q=BGS.full=-9;BGS.emp=auto?-9:S.time+1;P.cd.s3=auto?0.2:0.4;sfx.ice();
+const bgNextW=()=>BG3[(BG3.indexOf(BGS.w)+1)%3];
+function bgSet(w){const o=BGS.w;BGS.cd[o]=[P.cd.s1,P.cd.s2];bgEquip(w);P.cd.s1=BGS.cd[w][0];P.cd.s2=BGS.cd[w][1];P.atkT=0;P.atkCD=Math.min(P.atkCD,0.04);P.chain=0;P.chainT=0;BGS.q=-9;BGS.emp=S.time+1;P.cd.s3=BGSW;sfx.ice();
  const f=P.face;for(let i=0;i<5;i++)coldMist(P.x+Math.sin(f)*0.5+rnd(-0.35,0.35),PY()+rnd(0.9,1.5),P.z+Math.cos(f)*0.5+rnd(-0.35,0.35),fpOn()?0.14:0.34)}
-function bgSwap(){if(!bgCan())return;if(bgBusy()){BGS.q=S.time+0.45;return}if(BGS.am[BGS.w]<1)bgShat(BGS.w);const w=bgNextW();if(w)bgSet(w);else popText(P.x,PY()+2.6,P.z,'아직 안 얼었어요','info')}
-// 얼음이 떨어져 부서진다
-function bgShat(w){BGS.am[w]=0;BGS.br[w]=5;const f=P.face;iceBits(P.x+Math.sin(f)*0.6,PY()+1.2,P.z+Math.cos(f)*0.6,7,0.75);sfx.shatter();popText(P.x,PY()+2.6,P.z,BGK[w].n+' 깨짐','info');netFx({k:'bn'})}
-const bgUse=n=>{BGS.am[BGS.w]=Math.max(0,BGS.am[BGS.w]-n)};
+function bgSwap(){if(!bgCan())return;if(bgBusy()){BGS.q=S.time+0.45;return}bgSet(bgNextW())}
 function bgArms(dt){if(sectId!=='binggung'||S.state!=='play')return;
  for(const w of BG3){if(w!==BGS.w){const c=BGS.cd[w];c[0]=Math.max(0,c[0]-dt);c[1]=Math.max(0,c[1]-dt)}
-  if(BGS.br[w]>0){BGS.br[w]-=dt;if(BGS.br[w]<=0){BGS.br[w]=0;BGS.am[w]=bgMax(w);sfx.ice()}}else if(w!==BGS.w)BGS.am[w]=Math.min(bgMax(w),BGS.am[w]+bgMax(w)/8*dt)}
+}
  if(BGS.q>S.time&&bgCan()&&!bgBusy())bgSwap();
- if(BGS.am[BGS.w]<1&&!(P.atkT>0)&&!P.cast){const w=BGS.w;bgShat(w);let n=bgNextW();if(!n){n=BG3.filter(q=>q!==w).sort((a,b)=>BGS.br[a]-BGS.br[b])[0];BGS.br[n]=0;BGS.am[n]=Math.ceil(bgMax(n)*0.4)}bgSet(n,true)}
  if(BGS.arm>0){BGS.armT-=dt;if(S.hp<=0||P.down)BGS.arm=0;else if(BGS.armT<=0){BGS.arm=0;for(let i=0;i<8;i++)coldMist(P.x+rnd(-0.5,0.5),PY()+rnd(0.4,1.8),P.z+rnd(-0.5,0.5),fpOn()?0.2:0.5)}}}
 
 function bgPick(){const w=BGS.w,t=aim(w==='F'?4.4:w==='B'?5.6:24),E=BGS.e=S.time<BGS.emp?1:0;if(E)BGS.emp=-9;if(w!=='I'&&t){const d=Math.hypot(t.x-P.x,t.z-P.z)-t.rad,sn=Math.sin(P.face),cs=Math.cos(P.face);
   if(Math.abs(wrapA(Math.atan2(t.x-P.x,t.z-P.z)-P.face))<0.7){if(w==='F'){if(d>0.95&&(E||d<2.2))hwPush(sn,cs,Math.min(E?2.7:0.8,d-0.75))}else if(d>2.3&&d<4.6)hwPush(sn,cs,Math.min(E?1.5:1.1,d-1.9))}}
  else if(E&&w==='F')hwPush(Math.sin(P.face),Math.cos(P.face),1.8);return w}
-function bgSwing(){const sg=P.swing,w=sg[0],E=sg[1]==='E',sw=SW[sg],B=SECT.base,r=S.rank,ay=PY(),f=P.face,sn=Math.sin(f),cs=Math.cos(f),last=P.last;bgUse(1);
+function bgSwing(){const sg=P.swing,w=sg[0],E=sg[1]==='E',sw=SW[sg],B=SECT.base,r=S.rank,ay=PY(),f=P.face,sn=Math.sin(f),cs=Math.cos(f),last=P.last;
  if(w==='I'){const n=E?r>=4?5:3:r>=5?3:r>=3?2:1;dgFan(n,E?0.15:0.07,B*sw.mult*(E||n===1?1:n===2?0.85:0.75),{ice:1,side:E?0:sg==='I1'?1:-1,fz:E?1.5:0.7,fw:'I',pierce:r>=4?1:0});for(let i=0;i<3;i++)coldMist(P.x+sn*0.8,ay+1.35,P.z+cs*0.8,fpOn()?0.16:0.34);return}
  bgSwFx(P.x,P.z,ay,f,sg,false);netFx({k:'sw',sw:sg});
  const n=melee((w==='F'?E?2.6:2.2:E?4.3:3.75)*(S.mode==='duel'?1:1+0.07*r),sw.arc,B*sw.mult,6*sw.kb,false,{fz:E?1.5:w==='F'?0.7:1,fw:w});
@@ -5531,7 +5523,7 @@ function pinTick(dt){
 const RGS=[];
 function ringAdd(o){const foe=o.foe&&!APAL,m=new THREE.Group(),a=new THREE.Mesh(ICEG.ring,foe?ICE_FF:ICE_FL);a.castShadow=true;m.add(a);m.scale.setScalar(o.k||1);m.position.set(o.x,o.y,o.z);scene.add(m);const r=Object.assign({m,a,sx:o.x,sz:o.z,sy:o.y,ty:o.y,L:9,T:0.5,t:0,ph:0,hit:new Set(),hp:0,rad:0.72*(o.k||1),dx:o.nx,dz:o.nz,mk:null},o);RGS.push(r);sfx.throw();sfx.whirl();return r}
 function ringOff(r,how){const i=RGS.indexOf(r);if(i<0)return;RGS.splice(i,1);scene.remove(r.m);if(r.mk)removeObj(r.mk);if(BGS.rg===r)BGS.rg=null;if(how!==2)iceBits(r.x,r.y-TY(r.x,r.z),r.z,how===1?3:8,0.7);
- if(r.own){netFx({k:'bx',c:how===1?1:0});if(how===1){if(BGS.w==='I')P.cd.s2=0;BGS.cd.I[1]=0;if(!(BGS.br.I>0))BGS.am.I=Math.min(bgMax('I'),BGS.am.I+1);S.qi=Math.min(S.maxQi,S.qi+8);popText(P.x,PY()+2.7,P.z,'받았다!','ice');sfx.ching()}else if(!how)sfx.shatter()}}
+ if(r.own){netFx({k:'bx',c:how===1?1:0});if(how===1){if(BGS.w==='I')P.cd.s2=0;BGS.cd.I[1]=0;S.qi=Math.min(S.maxQi,S.qi+8);popText(P.x,PY()+2.7,P.z,'받았다!','ice');sfx.ching()}else if(!how)sfx.shatter()}}
 function ringTurn(r,x,z,y){r.ph=1;r.t=0;r.s=0;r.ax=r.x;r.az=r.z;r.ay=r.y;r.rx=x;r.rz=z;r.ry=y;r.D=Math.hypot(x-r.x,z-r.z)||0.01;r.dx=(x-r.x)/r.D;r.dz=(z-r.z)/r.D;r.hit.clear();r.hp=0;
  if(r.own){r.mk=friendlyCircle(x,z,1.25,0xbfeeff);netFx({k:'bt',x:+r.x.toFixed(2),z:+r.z.toFixed(2),y:+r.y.toFixed(2),u:+x.toFixed(2),w:+z.toFixed(2),h:+y.toFixed(2)})}}
 function ringTick(r,dt){r.t+=dt;r.a.rotation.y+=dt*24;const o=r.own?P:r.e;
@@ -5576,14 +5568,14 @@ function bgTick(dt){const play=S.state==='play',fight=S.mode!=='duel'||DUEL.phas
   else if(!u.fin){u.fin=true;bgPillars(x,z,u.r,u.foe)}
   if(u.t>=3.4){scene.remove(u.m);u.m.material.dispose();BGU.splice(i,1)}}
  if(BGS.road&&(!c||c.kind!=='bgslide'))BGS.road=null}
-function bgClear(){while(ROADS.length)roadKill(0);while(BGW.length)wallKill(BGW[0],0);for(const u of BGU){scene.remove(u.m);u.m.material.dispose()}BGU.length=0;for(const s of SHL.slice())shellOff(s);ISP.clear();ICH.clear();while(RGS.length)ringOff(RGS[0],2);PINS.length=0;while(STKS.length)scene.remove(STKS.pop().m);P.pin=null;P.pinT=0;Object.assign(BGS,{emp:-9,q:-9,e:0,arm:0,armT:0,rg:null,wall:null,road:null});for(const w of BG3){BGS.am[w]=bgMax(w);BGS.br[w]=0;BGS.cd[w]=[0,0]}bgEquip('F');P.fz=P.frz=P.fzT=0;P.fzIm=0;for(const o of enemies.concat(allies))o.fz=o.frz=o.fzT=o.fzIm=0}
+function bgClear(){while(ROADS.length)roadKill(0);while(BGW.length)wallKill(BGW[0],0);for(const u of BGU){scene.remove(u.m);u.m.material.dispose()}BGU.length=0;for(const s of SHL.slice())shellOff(s);ISP.clear();ICH.clear();while(RGS.length)ringOff(RGS[0],2);PINS.length=0;while(STKS.length)scene.remove(STKS.pop().m);P.pin=null;P.pinT=0;Object.assign(BGS,{emp:-9,q:-9,e:0,arm:0,armT:0,rg:null,wall:null,road:null});for(const w of BG3)BGS.cd[w]=[0,0];bgEquip('F');P.fz=P.frz=P.fzT=0;P.fzIm=0;for(const o of enemies.concat(allies))o.fz=o.frz=o.fzT=o.fzIm=0}
 // 한 번 더 누르면 다른 일이 되는 기술 (빙갑 → 터뜨리기, 빙벽 → 깨뜨리기)
 const bgRe=k=>sectId==='binggung'&&(k==='s1'?BGS.w==='F'&&BGS.arm>0:BGS.w==='B'&&!!BGS.wall),bgFull=(e,w)=>e.remote?!!((e.fk|0)&(w==='F'?1:w==='B'?2:4)):e.fz>0&&e.fzw?e.fzw[w]>FZ_CAP-0.1:false;
 // 지금 무기로는 냉기가 더 안 쌓일 때: 바꾸라는 신호
-function bgTip(){if(sectId!=='binggung')return false;const t=nearest(12);return!!t&&bgFull(t,BGS.w)}
+function bgTip(){if(sectId!=='binggung'||P.cd.s3>0)return false;const t=nearest(12);return!!t&&bgFull(t,BGS.w)}
 const bgWE=[...$('bgW').children];
-function bgHud(){const wl=BGS.wall,t=nearest(12);setT('s1N',bgRe('s1')?'터뜨리기':SECT.s1.name);setT('s1C',bgRe('s1')?BGS.arm+'겹 · '+Math.max(1,Math.ceil(BGS.armT))+'초':'내공 '+SECT.s1.cost);setT('s2N',bgRe('s2')?'깨뜨리기':SECT.s2.name);setT('s2C',bgRe('s2')?Math.max(1,Math.ceil(wl.life-wl.t))+'초':'내공 '+SECT.s2.cost);const nx=bgNextW();setT('s3N','바꾸기');setT('s3C',nx?'→ '+BGK[nx].n:'깨짐');
- BG3.forEach((w,i)=>{const m=bgWE[i],br=BGS.br[w]>0,v=Math.round((br?1-BGS.br[w]/5:BGS.am[w]/bgMax(w))*50)*2,c=(w===BGS.w?'on ':'')+(br?'br ':'')+(t&&bgFull(t,w)?'full':''),n=br?Math.ceil(BGS.br[w])+'초':BGK[w].n;if(hc['bgv'+i]!==v){hc['bgv'+i]=v;m.style.setProperty('--v',v+'%')}if(hc['bgc'+i]!==c){hc['bgc'+i]=c;m.className=c}if(hc['bgn'+i]!==n){hc['bgn'+i]=n;m.firstChild.textContent=n}})}
+function bgHud(){const wl=BGS.wall,t=nearest(12);setT('s1N',bgRe('s1')?'터뜨리기':SECT.s1.name);setT('s1C',bgRe('s1')?BGS.arm+'겹 · '+Math.max(1,Math.ceil(BGS.armT))+'초':'내공 '+SECT.s1.cost);setT('s2N',bgRe('s2')?'깨뜨리기':SECT.s2.name);setT('s2C',bgRe('s2')?Math.max(1,Math.ceil(wl.life-wl.t))+'초':'내공 '+SECT.s2.cost);setT('s3N','바꾸기');setT('s3C',P.cd.s3>0?Math.ceil(P.cd.s3)+'초':'→ '+BGK[bgNextW()].n);
+ BG3.forEach((w,i)=>{const c=(w===BGS.w?'on ':'')+(t&&bgFull(t,w)?'full':'');if(hc['bgc'+i]!==c){hc['bgc'+i]=c;bgWE[i].className=c}})}
 
 /* ---------- 손: 들고 있는 무기가 늘 보인다. 칼, 얼음 주먹, 송곳, 빙창, 회선빙 + 몸을 덮는 빙갑 ---------- */
 // 빙갑 조각 [관절, 모양]: 첫 겹 가슴과 등, 둘째 겹 어깨, 셋째 겹 팔뚝과 정강이
@@ -5630,7 +5622,6 @@ function bgRemote(e,m,RK){const foe=!e.ally,c2=v=>clamp(num(v),-200,200),wOf=i=>
  else if(m.k==='bt'){const r=e.rgv;if(r&&RGS.includes(r)){r.x=c2(m.x);r.z=c2(m.z);r.y=clamp(num(m.y),-5,40);ringTurn(r,c2(m.u),c2(m.w),clamp(num(m.h),-5,40))}}
  else if(m.k==='bx'){const r=e.rgv;e.rgv=null;if(r&&RGS.includes(r)){ringOff(r,m.c?1:0);if(m.c)sfx.ching()}}
  else if(m.k==='bb')bgBurstFx(c2(m.x),c2(m.z),clamp(num(m.y),0,20),clamp(m.n|0,1,3),foe);
- else if(m.k==='bn'){iceBits(e.x,(e.y||0)+1.2,e.z,6,0.7);sfx.shatter()}
  else if(m.k==='bi')pinFx(e,e.y||0,Math.sin(num(m.f)),Math.cos(num(m.f)),0.9);
  else if(m.k==='bu'){const r=clamp(num(m.r),2,24);bgStorm(e,r,foe,false);if(foe){const z=addZone('circle',{x:c2(m.x),z:c2(m.z),r,dur:1.3,dmg:0,kb:0,vis:1,fx:'none'});if(S.mode==='duel')z.fol=()=>[e.x,e.z]}}
  else if(m.k==='fz'){const q=enemies.find(o=>o.nid===m.i);if(q){if(num(m.t)>0){q.frz=clamp(num(m.t),0,3);q.fz=0}else q.frz=0}}}
@@ -5677,7 +5668,7 @@ function hud(){
  setT('rankB',RANKS[S.rank].n);if(hc.rk!==S.rank){hc.rk=S.rank;$('rankB').className='rank r'+S.rank}
  setT('nextT',nextTxt());
  const r=RANK();
- setBg('s1D',NG.m||bgRe('s1')?'transparent':cdBg(P.cd.s1/(SECT.s1.cd*r.cd)));setBg('s2D',bgRe('s2')?'transparent':cdBg(P.cd.s2/(SECT.s2.cd*r.cd)));setBg('s3D',cdBg(P.cd.s3/(SECT.s3.cd*r.cd)));setBg('uD',cdBg(1-S.ult/100));setBg('jD',cdBg(P.plCD/PL_CD));setT('jC',P.plCD>0?'찍기 '+P.plCD.toFixed(1):maxJumps()>3?'점프 '+(maxJumps()-P.jumps):'점프');
+ setBg('s1D',NG.m||bgRe('s1')?'transparent':cdBg(P.cd.s1/(SECT.s1.cd*r.cd)));setBg('s2D',bgRe('s2')?'transparent':cdBg(P.cd.s2/(SECT.s2.cd*r.cd)));setBg('s3D',cdBg(P.cd.s3/(sectId==='binggung'?BGSW:SECT.s3.cd*r.cd)));setBg('uD',cdBg(1-S.ult/100));setBg('jD',cdBg(P.plCD/PL_CD));setT('jC',P.plCD>0?'찍기 '+P.plCD.toFixed(1):maxJumps()>3?'점프 '+(maxJumps()-P.jumps):'점프');
  tog('bS1','dim',S.qi<SECT.s1.cost&&!NG.m&&!bgRe('s1'));tog('bS2','dim',S.qi<SECT.s2.cost&&!bgRe('s2'));tog('bS3','dim',S.qi<SECT.s3.cost);
  for(const k of['s1','s2','s3'])tog('b'+k.toUpperCase(),'combo',S.state==='play'&&P.cd[k]<=0&&S.qi>=SECT[k].cost&&!!comboOf(k)||(k==='s1'?!!NG.m||bgRe('s1'):k==='s2'?NG.n>=5&&P.cd.s2<=0||bgRe('s2'):bgTip()));if(sectId==='namgung')ngHud();else if(sectId==='binggung')bgHud();tog('ngP','hide',sectId!=='namgung');tog('bgW','hide',sectId!=='binggung');tog('s2C','hide',sectId==='namgung');tog('revB','hide',sectId!=='sorim');tog('revB','used',!!S.revived);tog('bUlt','ready',S.ult>=100);
  setT('uC',S.ult>=100?'준비됨':'필살 '+Math.floor(S.ult)+'%');

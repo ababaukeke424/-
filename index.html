@@ -173,6 +173,8 @@ body.duel .ostat{display:block}
 .ngp i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2)}
 .ngp i.on{background:#8fd0ff;box-shadow:0 0 5px #5aa4ff}
 .ngp.hide{display:none}
+#bgP{position:absolute;left:0;right:0;top:9px;gap:16px;justify-content:center;margin:0}
+#bgP i{width:5px;height:5px}
 #bgW{position:absolute;right:2px;bottom:258px;display:flex;gap:4px;pointer-events:none}
 #bgW.hide{display:none}
 #bgW span{position:relative;width:46px;padding:4px 0;border-radius:7px;border:1.5px solid rgba(255,255,255,.16);background:rgba(14,18,26,.72);text-align:center;opacity:.62;overflow:hidden}
@@ -193,7 +195,7 @@ body.duel .ostat{display:block}
   <button class="b" id="bJump" type="button"><i class="cd" id="jD"></i><span class="key">Space</span><b>경공</b><small id="jC">점프</small></button>
   <button class="b" id="bS1" type="button"><i class="cd" id="s1D"></i><span class="key">Shift</span><b id="s1N">낙화일섬</b><small id="s1C">내공 15</small></button>
   <button class="b" id="bS2" type="button"><i class="cd" id="s2D"></i><span class="key">E</span><b id="s2N">매화난무</b><small id="s2C">내공 25</small><span class="ngp hide" id="ngP"><i></i><i></i><i></i><i></i><i></i></span></button>
-  <button class="b" id="bS3" type="button"><i class="cd" id="s3D"></i><span class="key">R</span><b id="s3N">매화검강</b><small id="s3C">내공 25</small></button>
+  <button class="b" id="bS3" type="button"><i class="cd" id="s3D"></i><span class="key">R</span><b id="s3N">매화검강</b><small id="s3C">내공 25</small><span class="ngp hide" id="bgP"><i></i><i></i></span></button>
   <div id="bgW" class="hide"><span><b>주먹</b></span><span><b>칼</b></span><span><b>던지기</b></span></div>
   <button class="b" id="bUlt" type="button"><i class="cd" id="uD"></i><span class="key">Q</span><b id="uN">만개</b><small id="uC">필살 0%</small></button>
 </div>
@@ -353,7 +355,7 @@ details.keys summary{cursor:pointer;color:var(--gold);font-weight:700;min-height
       <button class="sect" type="button" data-s="binggung" style="--c:#c4f1ff">
         <b>북해빙궁</b><em>얼음 · 주먹, 칼, 던지기를 바꿔 들며 싸운다 · 무기를 바꾸면 기술도 통째로 바뀐다 · 어려운 문파</em>
         <span class="st"><span>체력</span><i style="--v:.68"></i><span>공격</span><i style="--v:.84"></i><span>속도</span><i style="--v:.82"></i></span>
-        <span class="sk c"><b>무기 바꾸기</b>R을 누를 때마다 주먹, 칼, 던지기 차례로 바뀐다. 한 번 바꾸면 3초 동안은 다시 못 바꾼다. 바꾸고 1초 안에 때리면 그 한 대가 세진다</span>
+        <span class="sk c"><b>무기 바꾸기</b>R을 누를 때마다 주먹, 칼, 던지기 차례로 바뀐다. 이어서 두 번까지 바꿀 수 있고, 3초마다 한 번씩 다시 찬다. 바꾸고 1초 안에 때리면 그 한 대가 세진다</span>
         <span class="sk c"><b>냉기</b>한 무기로는 두 칸까지만 쌓인다. 다섯 칸이 차면 얼어붙으니 세 무기를 다 맞혀야 한다. 언 적을 때리면 얼음이 깨지며 크게 다친다</span>
         <span class="sk"><b>주먹</b>빙갑: 몸에 얼음 세 겹을 둘러 피해를 반으로 줄인다. 다시 누르면 터뜨려 밀쳐 낸다 · 빙백신장: 두 손바닥으로 냉기를 뿜는다</span>
         <span class="sk"><b>칼</b>빙보: 얼음길을 깔며 미끄러져 벤다 · 빙벽: 칼을 꽂아 얼음벽을 세우고, 다시 누르면 조각이 날아간다</span>
@@ -2684,8 +2686,8 @@ const SBOSS=(()=>{
 
 
 /* ---------- data ---------- */
-// 북해빙궁의 무기 셋. s1·s2 는 그 무기를 들었을 때의 기술. BGSW 는 무기를 한 번 바꾼 뒤 다시 바꿀 수 있을 때까지의 시간(초)
-const BGSW=3;
+// 북해빙궁의 무기 셋. s1·s2 는 그 무기를 들었을 때의 기술. 무기 바꾸기는 BGSN 번까지 모아 두고 이어서 쓸 수 있고, BGSW 초마다 한 번씩 다시 찬다
+const BGSW=3,BGSN=2;
 const BGK={F:{n:'주먹',s1:{name:'빙갑',cost:20,cd:12},s2:{name:'빙백신장',cost:20,cd:9}},B:{n:'칼',s1:{name:'빙보',cost:15,cd:6},s2:{name:'빙벽',cost:25,cd:12}},I:{n:'던지기',s1:{name:'빙창',cost:20,cd:9},s2:{name:'회선빙',cost:15,cd:7}}};
 const SECTS={
  hwasan:{name:'화산',col:0xf59ac0,pk:'pink',hp:115,spd:7.6,look:{robe:0x26262e,sash:0xe86a8a,pants:0x15151a,hat:'none',blade:'blade',glow:0xff6fa0,sword:'maehwa'},
@@ -2701,7 +2703,7 @@ const SECTS={
  dangga:{name:'당가',col:0x9fe05a,pk:'poison',hp:110,spd:7.4,look:{robe:0x17382b,sash:0x8a4fd0,pants:0x14171a,hat:'none',veil:0x3f2466,trim:0x5f9a3c,blade:'none',knives:true},
   base:14,range:2.2,dur:0.25,combo:['DR','DL','DF'],s1:{name:'암영보',cost:15,cd:6},s2:{name:'독무',cost:25,cd:10},s3:{name:'철질려',cost:20,cd:8},u:'만천화우'},
  binggung:{name:'빙궁',col:0xc4f1ff,pk:'ice',hp:125,spd:7.1,look:{robe:0x7accf6,sash:0xffffff,pants:0xf0f5f9,hat:'crown',crown:0x8fdcff,hair:0xffffff,puff:0xffffff,trim:0xf4f9fd,legw:0x9ccbe4,shoe:0x3d6f92,sleeve:true,blade:'none',ice:true,st:'binggung'},
-  base:17,range:2.4,dur:0.28,combo:['B1','B2','B3'],s1:BGK.F.s1,s2:BGK.F.s2,s3:{name:'무기 바꾸기',cost:0,cd:BGSW},u:'빙하천하'}
+  base:17,range:2.4,dur:0.28,combo:['B1','B2','B3'],s1:BGK.F.s1,s2:BGK.F.s2,s3:{name:'무기 바꾸기',cost:0,cd:0.25},u:'빙하천하'}
 };
 const SECT_IDS=Object.keys(SECTS);
 const SW={F1:{arc:0.95,mult:0.7,kb:0.35,d:0.27},F2:{arc:0.95,mult:0.7,kb:0.35,d:0.27},F3:{arc:1.05,mult:1.15,kb:1.3,d:0.38},B1:{arc:1.45,mult:0.88,kb:0.7,d:0.36},B2:{arc:1.45,mult:0.88,kb:0.7,d:0.36},B3:{arc:1.1,mult:1.4,kb:1.6,d:0.46},I1:{mult:0.42,kb:0.3,d:0.31},I2:{mult:0.42,kb:0.3,d:0.31},FE:{arc:1.0,mult:2.2,kb:1.2,d:0.32},BE:{arc:2.4,mult:2.2,kb:1.0,d:0.42},IE:{mult:0.72,kb:0.4,d:0.36},Q1:{arc:1.1,rx:0.2,mult:0.66,kb:0.25},Q2:{arc:1.1,rx:0.2,mult:0.66,kb:0.25},Q3:{arc:0.7,rx:0.9,mult:0.7,kb:0.3},Q4:{arc:1.6,rx:0.5,mult:1.1,kb:1.2},HF:{arc:0.55,rx:1.1,mult:1.45,kb:1.1},HB:{arc:1.15,rx:0.2,mult:1.05,kb:1.4},HD:{arc:1.7,rx:0.4,mult:1.4,kb:0.9},R:{arc:1.25,rx:0,mult:1,kb:1},L:{arc:1.25,rx:0,mult:1,kb:1},T:{arc:0.5,rx:0.8,mult:1.15,kb:0.8},O:{arc:0.95,rx:0.3,mult:1.6,kb:1.8},S:{arc:7,rx:0.5,mult:1.4,kb:1.6},PL:{arc:0.85,rx:0,mult:1,kb:0.9},PR:{arc:0.85,rx:0,mult:1,kb:0.9},PP:{arc:1.0,rx:0.35,mult:1.7,kb:2},H1:{arc:1.7,rx:0.4,mult:1,kb:1.5},H2:{arc:1.7,rx:0.4,mult:1.05,kb:1.5},HS:{arc:Math.PI,rx:1.3,mult:1.8,kb:2.2},NS:{arc:1.9,rx:0.5,mult:1.45,kb:1.7}};
@@ -3840,12 +3842,13 @@ function showMap(id){bmReset();WORLD.visible=!id;for(const k in DMAPS)DMAPS[k].g
  setFog(22,92);const M=DMAPS[id]||(DMAPS[id]=MAPB[id]());M.g.visible=true;for(const o of M.obs)obstacles.push(o);ARENA=M.arena;DUEL.ring=M.ring||0;DUEL.map=id;setHills(M.hills)}
 /* AI duelist */
 const DKIT={hwasan:{pref:2.5,sk:['wave','dash','flurry','fan']},sorim:{pref:1.9,sk:['roar','armor','leap','fist']},mudang:{pref:2.7,sk:['stance','vortex','spin','disc']},paeng:{pref:2.9,wm:1.25,sk:['wave','pcharge','proar','crack']},namgung:{pref:2.8,wm:0.9,sk:['wave','ndash','storm','nquick']},dangga:{pref:7,wm:1.1,rng:1,sk:['dkn','dmist','dback','dtrap']}};
-/* 북해빙궁 AI: 거리를 보고 무기를 바꾼다. 사람과 똑같이 BGSW 초에 한 번만 바꿀 수 있다 */
+/* 북해빙궁 AI: 거리를 보고 무기를 바꾼다. 사람과 똑같이 이어서 두 번까지, BGSW 초마다 하나씩 다시 찬다 */
 const BGDK={F:{pref:1.9,sk:['barm','bpalm','bburst']},B:{pref:2.8,sk:['bslide','bwall']},I:{pref:6.2,rng:2,wm:1.05,sk:['bspear','bring']}},BGCB={F:['binggungF1','binggungF2','binggungF3'],B:['binggungB1','binggungB2','binggungB3'],I:['binggungI1','binggungI2','binggungI1']},bgCb=(e,i)=>BGCB[e.iw||'B'][i%3];
-function bgBrain(e,dt,d){const hard=S.diff==='hard';if(e.ird!==DUEL.round){e.ird=DUEL.round;e.iw='B';e.iT=rnd(1.2,2.4);e.arm=0}
+function bgBrain(e,dt,d){const hard=S.diff==='hard';if(e.ird!==DUEL.round){e.ird=DUEL.round;e.iw='B';e.iT=rnd(1.2,2.4);e.arm=0;e.sw=BGSN;e.swT=0}
+ if(e.sw<BGSN&&(e.swT-=dt)<=0){e.sw++;e.swT=e.sw<BGSN?e.swT+BGSW:0}
 
- e.iT-=dt;if(e.arm>0&&(e.arT-=dt)<=0)e.arm=0;if(e.state!=='move'&&e.state!=='rec')return;if(e.iT>0||e.arm>0&&e.iw==='F'&&d<5)return;e.iT=BGSW+(hard?rnd(0,0.8):rnd(0.3,2));
- const near=d<2.7?['F','B','I']:d<5.4?['B','F','I']:['I','B','F'];let w=near[0];if(w===e.iw&&Math.random()<0.55)w=near[1+Math.floor(Math.random()*2)];if(w===e.iw)e.iT=rnd(0.7,1.5);if(w!==e.iw){e.iw=w;e.combo=0;sfx.ice();for(let i=0;i<4;i++)coldMist(e.x+rnd(-0.4,0.4),rnd(0.9,1.6),e.z+rnd(-0.4,0.4),0.35)}}
+ e.iT-=dt;if(e.arm>0&&(e.arT-=dt)<=0)e.arm=0;if(e.state!=='move'&&e.state!=='rec')return;if(e.iT>0||e.sw<1||e.arm>0&&e.iw==='F'&&d<5)return;e.iT=hard?rnd(0.9,1.8):rnd(1.5,2.9);
+ const near=d<2.7?['F','B','I']:d<5.4?['B','F','I']:['I','B','F'];let w=near[0];if(w===e.iw&&Math.random()<0.55)w=near[1+Math.floor(Math.random()*2)];if(w===e.iw)e.iT=rnd(0.7,1.5);if(w!==e.iw){if(!(e.swT>0))e.swT=BGSW;e.sw--;e.iw=w;e.combo=0;sfx.ice();for(let i=0;i<4;i++)coldMist(e.x+rnd(-0.4,0.4),rnd(0.9,1.6),e.z+rnd(-0.4,0.4),0.35)}}
 const DSKCD={wave:3.4,dash:7,flurry:9,roar:8,armor:13,leap:7,stance:7,vortex:9,spin:6,fan:6,fist:7,disc:8,pcharge:7,proar:10,crack:8,ndash:6.5,storm:7.5,nquick:9,dkn:4.5,dmist:8.5,dback:5,dtrap:9,barm:11,bburst:2.5,bspear:6,bring:7,bslide:5.5,bwall:9,bpalm:7};
 const DSKR={wave:[3.5,12],dash:[4,12],flurry:[0,3.2],roar:[0,4.6],armor:[0,7],leap:[5,12],stance:[0,4.2],vortex:[2.5,9],spin:[0,3.2],fan:[3,12],fist:[4,14],disc:[3,12],pcharge:[4,12],proar:[0,4.8],crack:[3,11],ndash:[3.5,13],storm:[2,11],nquick:[0,5],dkn:[3,14],dmist:[2,12],dback:[0,4],dtrap:[2.5,11],barm:[0,7],bburst:[0,3.1],bspear:[4,16],bring:[2.5,10],bslide:[2.5,10],bwall:[2.5,10],bpalm:[0,6.5]};
 const DSKN={wave:'검기',dash:'낙화일섬',flurry:'매화난무',roar:'사자후',armor:'금강불괴',leap:'금강도약',stance:'태극반격',vortex:'음양회선',spin:'태극검',fan:'매화검강',fist:'백보신권',disc:'태극검기',pcharge:'맹호돌진',proar:'호후',crack:'단문참',ndash:'뇌영검',storm:'축뢰검',nquick:'섬전검',dkn:'연환비도',dmist:'독무',dback:'암영보',dtrap:'철질려',barm:'빙갑',bburst:'빙갑 폭발',bspear:'빙창',bring:'회선빙',bslide:'빙보',bwall:'빙벽',bpalm:'빙백신장'};
@@ -5342,7 +5345,7 @@ function ngRemote(e,m,RK){const foe=!e.ally,c2=v=>clamp(num(v),-200,200);
 /* ================= 북해빙궁: 얼음 주먹 · 얼음 칼 · 얼음 송곳 · 냉기 · 빙보 · 빙벽 · 빙백신장 · 빙하천하 =================
    무기는 거리에 따라 저절로 바뀐다. 셋을 섞어 때리면 냉기가 두 배로 쌓인다.
    냉기(fz)는 0~5. 5가 되면 얼고(frz), 언 상대를 때리면 얼음이 깨지며 크게 아프다. 한 번 얼면 6초 동안은 다시 얼지 않는다 */
-const BGS={w:'F',cd:{F:[0,0],B:[0,0],I:[0,0]},emp:-9,q:-9,e:0,arm:0,armT:0,rg:null,wall:null},BGW=[],ROADS=[],BGU=[],SHL=[];
+const BGS={w:'F',sw:BGSN,swT:0,cd:{F:[0,0],B:[0,0],I:[0,0]},emp:-9,q:-9,e:0,arm:0,armT:0,rg:null,wall:null},BGW=[],ROADS=[],BGU=[],SHL=[];
 const flatN=g=>{g=g.index?g.toNonIndexed():g;g.computeVertexNormals();return g};
 // 얼음 결정 한 개: 바닥이 y=0, 끝이 y=1
 const CRG=flatN(mergeG([new THREE.CylinderGeometry(0.115,0.165,0.7,6).translate(0,0.35,0),new THREE.ConeGeometry(0.115,0.3,6).translate(0,0.85,0)]));
@@ -5410,16 +5413,17 @@ function plFz(n,ff,w){if(!(n>0)||S.hp<=0||P.armorT>0)return;const c=P.cast,im=(S
 function plShat(){P.frz=0;P.stgT=0.2;S.shake=Math.max(S.shake,0.4);popText(P.x,2.9+PY(),P.z,'얼음 깨짐!','hurt')}
 
 /* ---------- 무기 셋: R로 주먹 → 칼 → 던지기 차례로 바꾼다 ----------
-   무기는 마음껏 쓴다. 대신 한 번 바꾸면 BGSW 초 동안은 다시 못 바꾼다.
+   무기는 마음껏 쓴다. 바꾸기는 이어서 두 번까지(sw 남은 횟수), BGSW 초마다 하나씩 다시 찬다(swT 남은 시간).
    냉기는 한 무기로 2칸까지만 쌓인다. 바꾼 뒤 1초 안에 때리는 첫 공격(E)은 더 세고, 그 무기의 냉기를 한 번에 채운다 */
 const BG3=['F','B','I'];
 function bgEquip(w){const s=SECTS.binggung;BGS.w=w;s.s1=BGK[w].s1;s.s2=BGK[w].s2}
-const bgCan=()=>S.state==='play'&&!S.lock&&!P.fall&&!P.down&&!(P.frz>0)&&S.hp>0,bgBusy=()=>P.cd.s3>0||!!P.cast&&P.cast.kind!=='bgslide'||P.atkT>0&&!P.hitDone;
+const bgCan=()=>S.state==='play'&&!S.lock&&!P.fall&&!P.down&&!(P.frz>0)&&S.hp>0,bgBusy=()=>P.cd.s3>0||BGS.sw<1||!!P.cast&&P.cast.kind!=='bgslide'||P.atkT>0&&!P.hitDone;
 const bgNextW=()=>BG3[(BG3.indexOf(BGS.w)+1)%3];
-function bgSet(w){const o=BGS.w;BGS.cd[o]=[P.cd.s1,P.cd.s2];bgEquip(w);P.cd.s1=BGS.cd[w][0];P.cd.s2=BGS.cd[w][1];P.atkT=0;P.atkCD=Math.min(P.atkCD,0.04);P.chain=0;P.chainT=0;BGS.q=-9;BGS.emp=S.time+1;P.cd.s3=BGSW;sfx.ice();
+function bgSet(w){const o=BGS.w;BGS.cd[o]=[P.cd.s1,P.cd.s2];bgEquip(w);P.cd.s1=BGS.cd[w][0];P.cd.s2=BGS.cd[w][1];P.atkT=0;P.atkCD=Math.min(P.atkCD,0.04);P.chain=0;P.chainT=0;BGS.q=-9;BGS.emp=S.time+1;P.cd.s3=0.25;if(!(BGS.swT>0))BGS.swT=BGSW;BGS.sw--;sfx.ice();
  const f=P.face;for(let i=0;i<5;i++)coldMist(P.x+Math.sin(f)*0.5+rnd(-0.35,0.35),PY()+rnd(0.9,1.5),P.z+Math.cos(f)*0.5+rnd(-0.35,0.35),fpOn()?0.14:0.34)}
 function bgSwap(){if(!bgCan())return;if(bgBusy()){BGS.q=S.time+0.45;return}bgSet(bgNextW())}
 function bgArms(dt){if(sectId!=='binggung'||S.state!=='play')return;
+ if(BGS.sw<BGSN&&(BGS.swT-=dt)<=0){BGS.sw++;BGS.swT=BGS.sw<BGSN?BGS.swT+BGSW:0}
  for(const w of BG3){if(w!==BGS.w){const c=BGS.cd[w];c[0]=Math.max(0,c[0]-dt);c[1]=Math.max(0,c[1]-dt)}
 }
  if(BGS.q>S.time&&bgCan()&&!bgBusy())bgSwap();
@@ -5568,13 +5572,13 @@ function bgTick(dt){const play=S.state==='play',fight=S.mode!=='duel'||DUEL.phas
   else if(!u.fin){u.fin=true;bgPillars(x,z,u.r,u.foe)}
   if(u.t>=3.4){scene.remove(u.m);u.m.material.dispose();BGU.splice(i,1)}}
  if(BGS.road&&(!c||c.kind!=='bgslide'))BGS.road=null}
-function bgClear(){while(ROADS.length)roadKill(0);while(BGW.length)wallKill(BGW[0],0);for(const u of BGU){scene.remove(u.m);u.m.material.dispose()}BGU.length=0;for(const s of SHL.slice())shellOff(s);ISP.clear();ICH.clear();while(RGS.length)ringOff(RGS[0],2);PINS.length=0;while(STKS.length)scene.remove(STKS.pop().m);P.pin=null;P.pinT=0;Object.assign(BGS,{emp:-9,q:-9,e:0,arm:0,armT:0,rg:null,wall:null,road:null});for(const w of BG3)BGS.cd[w]=[0,0];bgEquip('F');P.fz=P.frz=P.fzT=0;P.fzIm=0;for(const o of enemies.concat(allies))o.fz=o.frz=o.fzT=o.fzIm=0}
+function bgClear(){while(ROADS.length)roadKill(0);while(BGW.length)wallKill(BGW[0],0);for(const u of BGU){scene.remove(u.m);u.m.material.dispose()}BGU.length=0;for(const s of SHL.slice())shellOff(s);ISP.clear();ICH.clear();while(RGS.length)ringOff(RGS[0],2);PINS.length=0;while(STKS.length)scene.remove(STKS.pop().m);P.pin=null;P.pinT=0;Object.assign(BGS,{sw:BGSN,swT:0,emp:-9,q:-9,e:0,arm:0,armT:0,rg:null,wall:null,road:null});for(const w of BG3)BGS.cd[w]=[0,0];bgEquip('F');P.fz=P.frz=P.fzT=0;P.fzIm=0;for(const o of enemies.concat(allies))o.fz=o.frz=o.fzT=o.fzIm=0}
 // 한 번 더 누르면 다른 일이 되는 기술 (빙갑 → 터뜨리기, 빙벽 → 깨뜨리기)
 const bgRe=k=>sectId==='binggung'&&(k==='s1'?BGS.w==='F'&&BGS.arm>0:BGS.w==='B'&&!!BGS.wall),bgFull=(e,w)=>e.remote?!!((e.fk|0)&(w==='F'?1:w==='B'?2:4)):e.fz>0&&e.fzw?e.fzw[w]>FZ_CAP-0.1:false;
 // 지금 무기로는 냉기가 더 안 쌓일 때: 바꾸라는 신호
-function bgTip(){if(sectId!=='binggung'||P.cd.s3>0)return false;const t=nearest(12);return!!t&&bgFull(t,BGS.w)}
-const bgWE=[...$('bgW').children];
-function bgHud(){const wl=BGS.wall,t=nearest(12);setT('s1N',bgRe('s1')?'터뜨리기':SECT.s1.name);setT('s1C',bgRe('s1')?BGS.arm+'겹 · '+Math.max(1,Math.ceil(BGS.armT))+'초':'내공 '+SECT.s1.cost);setT('s2N',bgRe('s2')?'깨뜨리기':SECT.s2.name);setT('s2C',bgRe('s2')?Math.max(1,Math.ceil(wl.life-wl.t))+'초':'내공 '+SECT.s2.cost);setT('s3N','바꾸기');setT('s3C',P.cd.s3>0?Math.ceil(P.cd.s3)+'초':'→ '+BGK[bgNextW()].n);
+function bgTip(){if(sectId!=='binggung'||BGS.sw<1)return false;const t=nearest(12);return!!t&&bgFull(t,BGS.w)}
+const bgWE=[...$('bgW').children],bgPE=[...$('bgP').children];
+function bgHud(){const wl=BGS.wall,t=nearest(12);setT('s1N',bgRe('s1')?'터뜨리기':SECT.s1.name);setT('s1C',bgRe('s1')?BGS.arm+'겹 · '+Math.max(1,Math.ceil(BGS.armT))+'초':'내공 '+SECT.s1.cost);setT('s2N',bgRe('s2')?'깨뜨리기':SECT.s2.name);setT('s2C',bgRe('s2')?Math.max(1,Math.ceil(wl.life-wl.t))+'초':'내공 '+SECT.s2.cost);setT('s3N','바꾸기');setT('s3C',BGS.sw<1?Math.ceil(BGS.swT)+'초':'→ '+BGK[bgNextW()].n);if(hc.bgp!==BGS.sw){hc.bgp=BGS.sw;for(let i=0;i<BGSN;i++)bgPE[i].className=i<BGS.sw?'on':''}
  BG3.forEach((w,i)=>{const c=(w===BGS.w?'on ':'')+(t&&bgFull(t,w)?'full':'');if(hc['bgc'+i]!==c){hc['bgc'+i]=c;bgWE[i].className=c}})}
 
 /* ---------- 손: 들고 있는 무기가 늘 보인다. 칼, 얼음 주먹, 송곳, 빙창, 회선빙 + 몸을 덮는 빙갑 ---------- */
@@ -5668,9 +5672,9 @@ function hud(){
  setT('rankB',RANKS[S.rank].n);if(hc.rk!==S.rank){hc.rk=S.rank;$('rankB').className='rank r'+S.rank}
  setT('nextT',nextTxt());
  const r=RANK();
- setBg('s1D',NG.m||bgRe('s1')?'transparent':cdBg(P.cd.s1/(SECT.s1.cd*r.cd)));setBg('s2D',bgRe('s2')?'transparent':cdBg(P.cd.s2/(SECT.s2.cd*r.cd)));setBg('s3D',cdBg(P.cd.s3/(sectId==='binggung'?BGSW:SECT.s3.cd*r.cd)));setBg('uD',cdBg(1-S.ult/100));setBg('jD',cdBg(P.plCD/PL_CD));setT('jC',P.plCD>0?'찍기 '+P.plCD.toFixed(1):maxJumps()>3?'점프 '+(maxJumps()-P.jumps):'점프');
+ setBg('s1D',NG.m||bgRe('s1')?'transparent':cdBg(P.cd.s1/(SECT.s1.cd*r.cd)));setBg('s2D',bgRe('s2')?'transparent':cdBg(P.cd.s2/(SECT.s2.cd*r.cd)));setBg('s3D',cdBg(sectId==='binggung'?BGS.sw<1?BGS.swT/BGSW:0:P.cd.s3/(SECT.s3.cd*r.cd)));setBg('uD',cdBg(1-S.ult/100));setBg('jD',cdBg(P.plCD/PL_CD));setT('jC',P.plCD>0?'찍기 '+P.plCD.toFixed(1):maxJumps()>3?'점프 '+(maxJumps()-P.jumps):'점프');
  tog('bS1','dim',S.qi<SECT.s1.cost&&!NG.m&&!bgRe('s1'));tog('bS2','dim',S.qi<SECT.s2.cost&&!bgRe('s2'));tog('bS3','dim',S.qi<SECT.s3.cost);
- for(const k of['s1','s2','s3'])tog('b'+k.toUpperCase(),'combo',S.state==='play'&&P.cd[k]<=0&&S.qi>=SECT[k].cost&&!!comboOf(k)||(k==='s1'?!!NG.m||bgRe('s1'):k==='s2'?NG.n>=5&&P.cd.s2<=0||bgRe('s2'):bgTip()));if(sectId==='namgung')ngHud();else if(sectId==='binggung')bgHud();tog('ngP','hide',sectId!=='namgung');tog('bgW','hide',sectId!=='binggung');tog('s2C','hide',sectId==='namgung');tog('revB','hide',sectId!=='sorim');tog('revB','used',!!S.revived);tog('bUlt','ready',S.ult>=100);
+ for(const k of['s1','s2','s3'])tog('b'+k.toUpperCase(),'combo',S.state==='play'&&P.cd[k]<=0&&S.qi>=SECT[k].cost&&!!comboOf(k)||(k==='s1'?!!NG.m||bgRe('s1'):k==='s2'?NG.n>=5&&P.cd.s2<=0||bgRe('s2'):bgTip()));if(sectId==='namgung')ngHud();else if(sectId==='binggung')bgHud();tog('ngP','hide',sectId!=='namgung');tog('bgW','hide',sectId!=='binggung');tog('bgP','hide',sectId!=='binggung');tog('s2C','hide',sectId==='namgung');tog('revB','hide',sectId!=='sorim');tog('revB','used',!!S.revived);tog('bUlt','ready',S.ult>=100);
  setT('uC',S.ult>=100?'준비됨':'필살 '+Math.floor(S.ult)+'%');
  tog('bDodge','dim',S.qi<dodgeCost());
  const c=$('combo');
